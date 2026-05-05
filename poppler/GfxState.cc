@@ -2909,8 +2909,7 @@ std::unique_ptr<GfxColorSpace> GfxDeviceNColorSpace::parse(GfxResources *res, co
         }
         Dict *attribs = obj1.getDict();
         Object obj2 = attribs->lookup("Colorants");
-        if (obj2.isDict()) {
-            Dict *colorants = obj2.getDict();
+        if (Dict *colorants = obj2.getIfDict()) {
             for (int i = 0; i < colorants->getLength(); i++) {
                 Object obj3 = colorants->getVal(i);
                 if (obj3.isArray()) {

@@ -1088,8 +1088,7 @@ void AnnotAppearance::removeStateStreams(const Object &state)
 {
     if (state.isRef()) {
         removeStream(state.getRef());
-    } else if (state.isDict()) {
-        const Dict *stateDict = state.getDict();
+    } else if (const Dict *stateDict = state.getIfDict()) {
         const int size = stateDict->getLength();
         for (int i = 0; i < size; ++i) {
             const Object &obj2 = stateDict->getValNF(i);
@@ -6945,8 +6944,7 @@ void AnnotInk::initialize(Dict *dict)
     obj1 = getAppearanceResDict();
     if (obj1.isDict()) {
         const Object extGState = obj1.dictLookup("ExtGState");
-        if (extGState.isDict()) {
-            const Dict *extGStateDict = extGState.getDict();
+        if (const Dict *extGStateDict = extGState.getIfDict()) {
             if (extGStateDict->getLength() > 0) {
                 obj1 = extGStateDict->getVal(0);
                 if (obj1.isDict() && obj1.dictLookup("BM").isName("Multiply")) {

@@ -1300,7 +1300,7 @@ void Gfx::doSoftMask(Object *str, bool alpha, GfxColorSpace *blendingColorSpace,
 
     // get resources
     obj1 = dict->lookup("Resources");
-    resDict = obj1.isDict() ? obj1.getDict() : nullptr;
+    resDict = obj1.getIfDict();
 
     // draw it
     drawForm(str, resDict, m, bbox, true, true, blendingColorSpace, isolated, knockout, alpha, transferFunc, &backdropColor);
@@ -4740,8 +4740,7 @@ bool Gfx::checkTransparencyGroup(Dict *resDict)
     }
     pushResources(resDict);
     Object extGStates = resDict->lookup("ExtGState");
-    if (extGStates.isDict()) {
-        Dict *dict = extGStates.getDict();
+    if (Dict *dict = extGStates.getIfDict()) {
         for (int i = 0; i < dict->getLength() && !transpGroup; i++) {
             GfxBlendMode mode;
 
@@ -4867,7 +4866,7 @@ void Gfx::doForm(Object *str)
 
     // get resources
     Object resObj = dict->lookup("Resources");
-    resDict = resObj.isDict() ? resObj.getDict() : nullptr;
+    resDict = resObj.getIfDict();
 
     // check for a transparency group
     transpGroup = isolated = knockout = false;
@@ -5407,7 +5406,7 @@ void Gfx::drawAnnot(Object *str, AnnotBorder *border, AnnotColor *aColor, double
 
         // get the resources
         Object resObj = dict->lookup("Resources");
-        resDict = resObj.isDict() ? resObj.getDict() : nullptr;
+        resDict = resObj.getIfDict();
 
         // draw it
         drawForm(str, resDict, m, bbox);

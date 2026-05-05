@@ -371,6 +371,11 @@ public:
         OBJECT_TYPE_CHECK(objDict);
         return std::get<std::shared_ptr<Dict>>(data).get();
     }
+    Dict *getIfDict() const
+    {
+        CHECK_NOT_DEAD;
+        return type == objDict ? std::get<std::shared_ptr<Dict>>(data).get() : nullptr;
+    }
     Stream *getStream() const
     {
         OBJECT_TYPE_CHECK(objStream);

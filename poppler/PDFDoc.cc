@@ -878,8 +878,7 @@ int PDFDoc::savePageAs(const std::string &name, int pageNo)
 
     // get and mark info dict
     Object infoObj = getXRef()->getDocInfo();
-    if (infoObj.isDict()) {
-        Dict *infoDict = infoObj.getDict();
+    if (Dict *infoDict = infoObj.getIfDict()) {
         markPageObjects(infoDict, yRef.get(), countRef.get(), 0, refPage->num, rootNum + 2);
         if (trailerObj->isDict()) {
             Dict *trailerDict = trailerObj->getDict();
@@ -1860,8 +1859,7 @@ bool PDFDoc::markAnnotations(Object *annotsObj, XRef *xRef, XRef *countRef, unsi
         Array *array = annots.getArray();
         for (int i = array->getLength() - 1; i >= 0; i--) {
             Object obj1 = array->get(i);
-            if (obj1.isDict()) {
-                Dict *dict = obj1.getDict();
+            if (Dict *dict = obj1.getIfDict()) {
                 Object type = dict->lookup("Type");
                 if (type.isNull()) {
                     Object subType = dict->lookup("SubType");
@@ -1888,8 +1886,7 @@ bool PDFDoc::markAnnotations(Object *annotsObj, XRef *xRef, XRef *countRef, unsi
                             continue;
                         } else {
                             Object page = getXRef()->fetch(obj2.getRef());
-                            if (page.isDict()) {
-                                Dict *pageDict = page.getDict();
+                            if (Dict *pageDict = page.getIfDict()) {
                                 Object pagetype = pageDict->lookup("Type");
                                 if (!pagetype.isName() || (pagetype.getNameString() != "Page")) {
                                     continue;
@@ -1948,8 +1945,7 @@ void PDFDoc::markAcroForm(Object *afObj, XRef *xRef, XRef *countRef, unsigned in
 {
     bool modified = false;
     Object acroform = afObj->fetch(getXRef());
-    if (acroform.isDict()) {
-        Dict *dict = acroform.getDict();
+    if (Dict *dict = acroform.getIfDict()) {
         for (int i = 0; i < dict->getLength(); i++) {
             if (dict->getKey(i) == "Fields") {
                 Object fields = dict->getValNF(i).copy();

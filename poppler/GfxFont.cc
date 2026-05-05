@@ -1657,7 +1657,7 @@ std::vector<int> Gfx8BitFont::getCodeToGIDMap(FoFiTrueType *ff)
 
 Dict *Gfx8BitFont::getCharProcs()
 {
-    return charProcs.isDict() ? charProcs.getDict() : nullptr;
+    return charProcs.getIfDict();
 }
 
 Object Gfx8BitFont::getCharProc(int code)
@@ -1678,7 +1678,7 @@ Object Gfx8BitFont::getCharProcNF(int code)
 
 Dict *Gfx8BitFont::getResources()
 {
-    return resources.isDict() ? resources.getDict() : nullptr;
+    return resources.getIfDict();
 }
 
 //------------------------------------------------------------------------

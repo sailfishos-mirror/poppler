@@ -236,8 +236,7 @@ FormWidgetButton::FormWidgetButton(PDFDoc *docA, Object *dictObj, unsigned num, 
     Object obj1 = obj.dictLookup("AP");
     if (obj1.isDict()) {
         Object obj2 = obj1.dictLookup("N");
-        if (obj2.isDict()) {
-            Dict *dictN = obj2.getDict();
+        if (Dict *dictN = obj2.getIfDict()) {
             for (int i = 0; i < dictN->getLength(); i++) {
                 const std::string &key = dictN->getKey(i);
                 if (key != "Off") {

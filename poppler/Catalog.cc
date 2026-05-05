@@ -377,8 +377,9 @@ bool Catalog::cacheSubTree()
     }
 
     Object kid = kidsArray->get(kidsIdx);
-    if (kid.isDict("Page") || (kid.isDict() && !kid.getDict()->hasKey("Kids"))) {
-        auto attrs = std::make_unique<PageAttrs>(attrsList.back().get(), kid.getDict());
+    Dict *kidDict = kid.getIfDict();
+    if (kidDict && (kidDict->is("Page") || !kidDict->hasKey("Kids"))) {
+        auto attrs = std::make_unique<PageAttrs>(attrsList.back().get(), kidDict);
         auto p = std::make_unique<Page>(doc, pages.size() + 1, std::move(kid), kidRef.getRef(), std::move(attrs));
         if (!p->isOk()) {
             error(errSyntaxError, -1, "Failed to create page (page {0:uld})", pages.size() + 1);
@@ -398,8 +399,8 @@ bool Catalog::cacheSubTree()
 
         // This should really be isDict("Pages"), but I've seen at least one
         // PDF file where the /Type entry is missing.
-    } else if (kid.isDict()) {
-        attrsList.push_back(std::make_unique<PageAttrs>(attrsList.back().get(), kid.getDict()));
+    } else if (kidDict) {
+        attrsList.push_back(std::make_unique<PageAttrs>(attrsList.back().get(), kidDict));
         pagesRefList->push_back(kidRef.getRef());
         pagesList->push_back(std::move(kid));
         kidsIdxList->push_back(0);

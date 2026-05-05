@@ -1771,8 +1771,7 @@ void PSOutputDev::setupResources(Dict *resDict)
 
     //----- recursively scan XObjects
     const Object xObjDictObj = resDict->lookup("XObject");
-    if (xObjDictObj.isDict()) {
-        const Dict *xObjDict = xObjDictObj.getDict();
+    if (const Dict *xObjDict = xObjDictObj.getIfDict()) {
         for (int i = 0; i < xObjDict->getLength(); ++i) {
 
             // avoid infinite recursion on XObjects
@@ -1810,8 +1809,7 @@ void PSOutputDev::setupResources(Dict *resDict)
 
     //----- recursively scan Patterns
     const Object patDictObj = resDict->lookup("Pattern");
-    if (patDictObj.isDict()) {
-        const Dict *patDict = patDictObj.getDict();
+    if (const Dict *patDict = patDictObj.getIfDict()) {
         inType3Char = true;
         for (int i = 0; i < patDict->getLength(); ++i) {
 
@@ -2684,9 +2682,8 @@ void PSOutputDev::setupImages(Dict *resDict)
     }
 
     //----- recursively scan XObjects
-    Object xObjDictObj = resDict->lookup("XObject");
-    if (xObjDictObj.isDict()) {
-        const Dict *xObjDict = xObjDictObj.getDict();
+    const Object xObjDictObj = resDict->lookup("XObject");
+    if (const Dict *xObjDict = xObjDictObj.getIfDict()) {
         for (int i = 0; i < xObjDict->getLength(); ++i) {
             const Object &xObjRef = xObjDict->getValNF(i);
             const Object xObj = xObjDict->getVal(i);
@@ -2904,9 +2901,8 @@ void PSOutputDev::setupForms(Dict *resDict)
         return;
     }
 
-    Object xObjDictObj = resDict->lookup("XObject");
-    if (xObjDictObj.isDict()) {
-        const Dict *xObjDict = xObjDictObj.getDict();
+    const Object xObjDictObj = resDict->lookup("XObject");
+    if (const Dict *xObjDict = xObjDictObj.getIfDict()) {
         for (int i = 0; i < xObjDict->getLength(); ++i) {
             const Object &xObjRef = xObjDict->getValNF(i);
             Object xObj = xObjDict->getVal(i);
@@ -2980,7 +2976,7 @@ void PSOutputDev::setupForm(Ref id, Object *strObj)
 
     // get resources
     Object resObj = dict->lookup("Resources");
-    resDict = resObj.isDict() ? resObj.getDict() : nullptr;
+    resDict = resObj.getIfDict();
 
     writePSFmt("/f_{0:d}_{1:d} {{\n", id.num, id.gen);
     writePS("q\n");

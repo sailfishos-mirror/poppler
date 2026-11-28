@@ -85,7 +85,11 @@ bool stout = false;
 bool xml = false;
 bool noRoundedCoordinates = false;
 static bool errQuiet = false;
-static bool noDrm = false;
+#ifdef ENFORCE_PERMISSIONS
+static bool drm = true;
+#else
+static bool drm = false;
+#endif
 double wordBreakThreshold = 10; // 10%, below converted into a coefficient - 0.1
 
 bool showHidden = false;
@@ -128,7 +132,26 @@ static const ArgDesc argDesc[] = { { .arg = "-f", .kind = argInt, .val = &firstP
                                    { .arg = "-v", .kind = argFlag, .val = &printVersion, .size = 0, .usage = "print copyright and version info" },
                                    { .arg = "-opw", .kind = argString, .val = ownerPassword, .size = sizeof(ownerPassword), .usage = "owner password (for encrypted files)" },
                                    { .arg = "-upw", .kind = argString, .val = userPassword, .size = sizeof(userPassword), .usage = "user password (for encrypted files)" },
-                                   { .arg = "-nodrm", .kind = argFlag, .val = &noDrm, .size = 0, .usage = "override document DRM settings" },
+                                   { .arg = "-drm",
+                                     .kind = argFlag,
+                                     .val = &drm,
+                                     .size = 0,
+#ifdef ENFORCE_PERMISSIONS
+                                     .usage = "Enforce document DRM settings (default)"
+#else
+                                     .usage = "Enforce document DRM settings"
+#endif
+                                   },
+                                   { .arg = "-nodrm",
+                                     .kind = argFalseFlag,
+                                     .val = &drm,
+                                     .size = 0,
+#ifdef ENFORCE_PERMISSIONS
+                                     .usage = "Disregard document DRM settings"
+#else
+                                     .usage = "Disregard document DRM settings (default)"
+#endif
+                                   },
                                    { .arg = "-wbt", .kind = argFP, .val = &wordBreakThreshold, .size = 0, .usage = "word break threshold (default 10 percent)" },
                                    { .arg = "-fontfullname", .kind = argFlag, .val = &fontFullName, .size = 0, .usage = "outputs font full name" },
                                    {} };
@@ -225,7 +248,7 @@ int main(int argc, char *argv[])
 
     // check for copy permission
     if (!doc->okToCopy()) {
-        if (!noDrm) {
+        if (drm) {
             error(errNotAllowed, -1, "Copying of text from this document is not allowed.");
             goto error;
         }

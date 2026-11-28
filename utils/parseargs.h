@@ -33,7 +33,7 @@ extern "C" {
  */
 typedef enum
 {
-    argFlag, /* flag (present / not-present) */
+    argFlag, /* flag (set to true if present) */
     /*   [val: bool *]             */
     argInt, /* integer arg    */
     /*   [val: int *] */
@@ -45,6 +45,8 @@ typedef enum
     /*   [val: GooString *] */
     argStringList, /* string list arg */
     /*   [val: std::vector<std::string> *] */
+    argFalseFlag, /* flag (set to false if present) */
+    /*   [val: bool *]             */
 } ArgKind;
 
 /*

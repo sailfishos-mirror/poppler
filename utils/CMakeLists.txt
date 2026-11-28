@@ -1,6 +1,10 @@
 include(FindGettext)
 include(FindIntl)
 
+if (ENABLE_UTILS_DRM)
+  add_compile_definitions(-DENFORCE_PERMISSIONS)
+endif()
+
 set(common_srcs
   parseargs.cc
   Win32Console.cc

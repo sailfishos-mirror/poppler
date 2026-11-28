@@ -102,6 +102,7 @@ void printUsage(const char *program, const char *otherArgs, const ArgDesc *args)
             typ = " <int> <string>...";
             break;
         case argFlag:
+        case argFalseFlag:
         default:
             typ = "";
             break;
@@ -137,6 +138,10 @@ static bool grabArg(const ArgDesc *arg, int i, int *argc, char *argv[])
     switch (arg->kind) {
     case argFlag:
         *static_cast<bool *>(arg->val) = true;
+        n = 1;
+        break;
+    case argFalseFlag:
+        *static_cast<bool *>(arg->val) = false;
         n = 1;
         break;
     case argInt:

@@ -160,7 +160,7 @@ int main(int argc, char *argv[])
     }
 
     // check for copy permission
-#ifdef ENFORCE_PERMISSIONS
+#if ENABLE_UTILS_DRM
     if (!doc->okToCopy()) {
         error(errNotAllowed, -1, "Copying of images from this document is not allowed.");
         return 3;

@@ -1131,7 +1131,7 @@ int main(int argc, char *argv[])
         exit(1);
     }
 
-#ifdef ENFORCE_PERMISSIONS
+#if ENABLE_UTILS_DRM
     // check for print permission
     if (printing && !doc->okToPrint()) {
         fprintf(stderr, "Printing this document is not allowed.\n");

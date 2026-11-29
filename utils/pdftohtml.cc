@@ -85,7 +85,7 @@ bool stout = false;
 bool xml = false;
 bool noRoundedCoordinates = false;
 static bool errQuiet = false;
-#ifdef ENFORCE_PERMISSIONS
+#if ENABLE_UTILS_DRM
 static bool drm = true;
 #else
 static bool drm = false;
@@ -136,7 +136,7 @@ static const ArgDesc argDesc[] = { { .arg = "-f", .kind = argInt, .val = &firstP
                                      .kind = argFlag,
                                      .val = &drm,
                                      .size = 0,
-#ifdef ENFORCE_PERMISSIONS
+#if ENABLE_UTILS_DRM
                                      .usage = "Enforce document DRM settings (default)"
 #else
                                      .usage = "Enforce document DRM settings"
@@ -146,7 +146,7 @@ static const ArgDesc argDesc[] = { { .arg = "-f", .kind = argInt, .val = &firstP
                                      .kind = argFalseFlag,
                                      .val = &drm,
                                      .size = 0,
-#ifdef ENFORCE_PERMISSIONS
+#if ENABLE_UTILS_DRM
                                      .usage = "Disregard document DRM settings"
 #else
                                      .usage = "Disregard document DRM settings (default)"

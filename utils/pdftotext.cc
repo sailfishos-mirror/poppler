@@ -291,7 +291,7 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-#ifdef ENFORCE_PERMISSIONS
+#if ENABLE_UTILS_DRM
     // check for copy permission
     if (!doc->okToCopy()) {
         error(errNotAllowed, -1, "Copying of text from this document is not allowed.");

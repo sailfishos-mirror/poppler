@@ -372,7 +372,7 @@ int main(int argc, char *argv[])
         goto err1;
     }
 
-#ifdef ENFORCE_PERMISSIONS
+#if ENABLE_UTILS_DRM
     // check for print permission
     if (!doc->okToPrint()) {
         error(errNotAllowed, -1, "Printing this document is not allowed.");

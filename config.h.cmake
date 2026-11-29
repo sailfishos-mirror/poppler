@@ -124,3 +124,6 @@
 
 /* Build with support for font subsetting (uses Harfbuzz) */
 #cmakedefine01 ENABLE_HARFBUZZ
+
+/* DRM is compiled into utils. */
+#cmakedefine01 ENABLE_UTILS_DRM

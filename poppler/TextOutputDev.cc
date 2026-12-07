@@ -885,7 +885,12 @@ TextPool::TextPool()
 TextPool::~TextPool()
 {
     for (auto &wordList : pool) {
-        delete wordList.head;
+        TextWord *word = wordList.head;
+        while (word) {
+            TextWord *next = word->next;
+            delete word;
+            word = next;
+        }
     }
     pool.resize(0);
 }

@@ -247,6 +247,8 @@ public:
     void startType3Render(XRef *xref);
 
     void setCairo(cairo_t *cr);
+    // Collects the text of the page in @text while rendering. The
+    // caller coalesces it, if it needs it.
     void setTextPage(std::shared_ptr<TextPage> text);
     void setPrinting(bool printingA)
     {

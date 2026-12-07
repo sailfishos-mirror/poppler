@@ -395,7 +395,6 @@ void CairoOutputDev::endPage()
 {
     if (textPage) {
         textPage->endPage();
-        textPage->coalesce(true, 0, false);
     }
 }
 

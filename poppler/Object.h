@@ -424,7 +424,6 @@ public:
     void dictRemove(std::string_view key);
     Object dictLookup(std::string_view key, int recursion = 0) const;
     const Object &dictLookupNF(std::string_view key) const;
-    Object dictGetVal(int i) const;
 
     // Output.
     const char *getTypeName() const;

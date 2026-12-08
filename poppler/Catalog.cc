@@ -480,11 +480,11 @@ const char *Catalog::getDestsName(int i)
 
 std::unique_ptr<LinkDest> Catalog::getDestsDest(int i)
 {
-    Object *obj = getDests();
-    if (!obj->isDict()) {
+    Dict *destsDict = getDests()->getIfDict();
+    if (!destsDict) {
         return nullptr;
     }
-    Object obj1 = obj->dictGetVal(i);
+    Object obj1 = destsDict->getVal(i);
     return createLinkDest(&obj1);
 }
 

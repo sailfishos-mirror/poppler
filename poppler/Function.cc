@@ -122,11 +122,11 @@ bool Function::init(Dict *dict)
 
     //----- Domain
     obj1 = dict->lookup("Domain");
-    if (!obj1.isArray()) {
+    const Array *domainArray = obj1.getIfArray();
+    if (!domainArray) {
         error(errSyntaxError, -1, "Function is missing domain");
         return false;
     }
-    const Array *domainArray = obj1.getArray();
     m = domainArray->getLength() / 2;
     if (m > funcMaxInputs) {
         error(errSyntaxError, -1, "Functions with more than {0:d} inputs are unsupported", funcMaxInputs);
@@ -155,8 +155,7 @@ bool Function::init(Dict *dict)
     hasRange = false;
     n = 0;
     obj1 = dict->lookup("Range");
-    if (obj1.isArray()) {
-        const Array *rangeArray = obj1.getArray();
+    if (const Array *rangeArray = obj1.getIfArray()) {
         hasRange = true;
         n = rangeArray->getLength() / 2;
         if (n > funcMaxOutputs) {
@@ -575,8 +574,7 @@ ExponentialFunction::ExponentialFunction(Dict *dict)
 
     //----- C0
     obj1 = dict->lookup("C0");
-    if (obj1.isArray()) {
-        const Array *c0Array = obj1.getArray();
+    if (const Array *c0Array = obj1.getIfArray()) {
         if (hasRange && c0Array->getLength() != n) {
             error(errSyntaxError, -1, "Function's C0 array is wrong length");
             return;
@@ -605,8 +603,7 @@ ExponentialFunction::ExponentialFunction(Dict *dict)
 
     //----- C1
     obj1 = dict->lookup("C1");
-    if (obj1.isArray()) {
-        const Array *c1Array = obj1.getArray();
+    if (const Array *c1Array = obj1.getIfArray()) {
         if (c1Array->getLength() != n) {
             error(errSyntaxError, -1, "Function's C1 array is wrong length");
             return;
@@ -700,11 +697,11 @@ StitchingFunction::StitchingFunction(Dict *dict, RefRecursionChecker &usedParent
 
     //----- Functions
     obj1 = dict->lookup("Functions");
-    if (!obj1.isArray()) {
+    const Array *functionsArray = obj1.getIfArray();
+    if (!functionsArray) {
         error(errSyntaxError, -1, "Missing 'Functions' entry in stitching function");
         return;
     }
-    const Array *functionsArray = obj1.getArray();
     const int k = functionsArray->getLength();
     funcs.resize(k);
     bounds = static_cast<double *>(gmallocn(k + 1, sizeof(double)));

@@ -516,8 +516,7 @@ void Page::removeAnnot(const std::shared_ptr<Annot> &annot)
 
     pageLocker();
     Object annArrayObj = getAnnotsObject();
-    if (annArrayObj.isArray()) {
-        Array *annArray = annArrayObj.getArray();
+    if (Array *annArray = annArrayObj.getIfArray()) {
         int idx = -1;
         // Get annotation position
         for (int i = 0; idx == -1 && i < annArray->getLength(); ++i) {

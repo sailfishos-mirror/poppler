@@ -1107,8 +1107,7 @@ static void convert_border_style(const Object *object, PopplerStructureBorderSty
     g_assert(object != nullptr);
     g_assert(values != nullptr);
 
-    if (object->isArray()) {
-        const Array *borderStyleArray = object->getArray();
+    if (const Array *borderStyleArray = object->getIfArray()) {
         g_assert(borderStyleArray->getLength() == 4);
         for (guint i = 0; i < 4; i++) {
             Object item = borderStyleArray->get(i);
@@ -1272,8 +1271,7 @@ static inline void convert_double_or_4_doubles(const Object *object, gdouble *va
 {
     g_assert(object != nullptr);
 
-    if (object->isArray()) {
-        const Array *doublesArray = object->getArray();
+    if (const Array *doublesArray = object->getIfArray()) {
         g_assert(doublesArray->getLength() == 4);
         for (guint i = 0; i < 4; i++) {
             value[i] = doublesArray->get(i).getNum();

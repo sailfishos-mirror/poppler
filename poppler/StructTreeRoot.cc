@@ -58,8 +58,7 @@ void StructTreeRoot::parse(const Dict &root)
     // Parse the children StructElements
     const bool marked = doc->getCatalog()->getMarkInfo() & Catalog::markInfoMarked;
     Object kids = root.lookup("K");
-    if (kids.isArray()) {
-        const Array *kidsArray = kids.getArray();
+    if (const Array *kidsArray = kids.getIfArray()) {
         if (marked && kidsArray->getLength() > 1) {
             error(errSyntaxWarning, -1, "K in StructTreeRoot has more than one children in a tagged PDF");
         }
@@ -110,8 +109,7 @@ void StructTreeRoot::parse(const Dict &root)
 void StructTreeRoot::parseNumberTreeNode(const Dict &node, RefRecursionChecker &usedParents)
 {
     Object kids = node.lookup("Kids");
-    if (kids.isArray()) {
-        const Array *kidsArray = kids.getArray();
+    if (const Array *kidsArray = kids.getIfArray()) {
         for (int i = 0; i < kidsArray->getLength(); i++) {
             Ref ref;
             const Object obj = kidsArray->get(i, &ref);
@@ -132,8 +130,7 @@ void StructTreeRoot::parseNumberTreeNode(const Dict &node, RefRecursionChecker &
     }
 
     Object nums = node.lookup("Nums");
-    if (nums.isArray()) {
-        Array *numsArray = nums.getArray();
+    if (const Array *numsArray = nums.getIfArray()) {
         if (numsArray->getLength() % 2 == 0) {
             // keys in even positions, references in odd ones
             for (int i = 0; i < numsArray->getLength(); i += 2) {
@@ -151,8 +148,7 @@ void StructTreeRoot::parseNumberTreeNode(const Dict &node, RefRecursionChecker &
                 }
 
                 Object valueArrayObj = numsArray->get(i + 1);
-                if (valueArrayObj.isArray()) {
-                    Array *valueArray = valueArrayObj.getArray();
+                if (const Array *valueArray = valueArrayObj.getIfArray()) {
                     vec.resize(valueArray->getLength());
                     for (int j = 0; j < valueArray->getLength(); j++) {
                         const Object &itemvalue = valueArray->getNF(j);

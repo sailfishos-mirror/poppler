@@ -2884,11 +2884,11 @@ std::unique_ptr<GfxColorSpace> GfxDeviceNColorSpace::parse(GfxResources *res, co
         return nullptr;
     }
     obj1 = arr.get(1);
-    if (!obj1.isArray()) {
+    const Array *namesArray = obj1.getIfArray();
+    if (!namesArray) {
         error(errSyntaxWarning, -1, "Bad DeviceN color space (names)");
         return nullptr;
     }
-    const Array *namesArray = obj1.getArray();
     nCompsA = namesArray->getLength();
     if (nCompsA > gfxColorMaxComps) {
         error(errSyntaxWarning, -1, "DeviceN color space with too many ({0:d} > {1:d}) components", nCompsA, gfxColorMaxComps);
@@ -3460,8 +3460,7 @@ bool GfxShading::init(GfxResources *res, Dict *dict, OutputDev *out, GfxState *s
     }
     hasBackground = false;
     obj1 = dict->lookup("Background");
-    if (obj1.isArray()) {
-        const Array *backgroundArray = obj1.getArray();
+    if (const Array *backgroundArray = obj1.getIfArray()) {
         if (backgroundArray->getLength() == colorSpace->getNComps()) {
             hasBackground = true;
             for (i = 0; i < colorSpace->getNComps(); ++i) {
@@ -3479,8 +3478,7 @@ bool GfxShading::init(GfxResources *res, Dict *dict, OutputDev *out, GfxState *s
     bbox_xMin = bbox_yMin = bbox_xMax = bbox_yMax = 0;
     hasBBox = false;
     obj1 = dict->lookup("BBox");
-    if (obj1.isArray()) {
-        const Array *bboxArray = obj1.getArray();
+    if (const Array *bboxArray = obj1.getIfArray()) {
         if (bboxArray->getLength() == 4) {
             hasBBox = true;
             bbox_xMin = bboxArray->get(0).getNum(&hasBBox);
@@ -3572,8 +3570,7 @@ std::unique_ptr<GfxFunctionShading> GfxFunctionShading::parse(GfxResources *res,
     }
 
     obj1 = dict->lookup("Function");
-    if (obj1.isArray()) {
-        const Array *functionsArray = obj1.getArray();
+    if (const Array *functionsArray = obj1.getIfArray()) {
         const int nFuncsA = functionsArray->getLength();
         if (nFuncsA > gfxColorMaxComps || nFuncsA <= 0) {
             error(errSyntaxWarning, -1, "Invalid Function array in shading dictionary");
@@ -3927,8 +3924,7 @@ std::unique_ptr<GfxAxialShading> GfxAxialShading::parse(GfxResources *res, Dict 
     }
 
     obj1 = dict->lookup("Function");
-    if (obj1.isArray()) {
-        const Array *functionsArray = obj1.getArray();
+    if (const Array *functionsArray = obj1.getIfArray()) {
         const int nFuncsA = functionsArray->getLength();
         if (nFuncsA > gfxColorMaxComps || nFuncsA == 0) {
             error(errSyntaxWarning, -1, "Invalid Function array in shading dictionary");
@@ -4113,8 +4109,7 @@ std::unique_ptr<GfxRadialShading> GfxRadialShading::parse(GfxResources *res, Dic
     }
 
     obj1 = dict->lookup("Function");
-    if (obj1.isArray()) {
-        const Array *functionsArray = obj1.getArray();
+    if (const Array *functionsArray = obj1.getIfArray()) {
         const int nFuncsA = functionsArray->getLength();
         if (nFuncsA > gfxColorMaxComps) {
             error(errSyntaxWarning, -1, "Invalid Function array in shading dictionary");
@@ -4650,8 +4645,7 @@ std::unique_ptr<GfxGouraudTriangleShading> GfxGouraudTriangleShading::parse(GfxR
 
     obj1 = dict->lookup("Function");
     if (!obj1.isNull()) {
-        if (obj1.isArray()) {
-            const Array *functionsArray = obj1.getArray();
+        if (const Array *functionsArray = obj1.getIfArray()) {
             const int nFuncsA = functionsArray->getLength();
             if (nFuncsA > gfxColorMaxComps) {
                 error(errSyntaxWarning, -1, "Invalid Function array in shading dictionary");
@@ -4979,8 +4973,7 @@ std::unique_ptr<GfxPatchMeshShading> GfxPatchMeshShading::parse(GfxResources *re
 
     obj1 = dict->lookup("Function");
     if (!obj1.isNull()) {
-        if (obj1.isArray()) {
-            const Array *functionsArray = obj1.getArray();
+        if (const Array *functionsArray = obj1.getIfArray()) {
             const int nFuncsA = functionsArray->getLength();
             if (nFuncsA > gfxColorMaxComps) {
                 error(errSyntaxWarning, -1, "Invalid Function array in shading dictionary");
@@ -5525,8 +5518,7 @@ GfxImageColorMap::GfxImageColorMap(int bitsA, Object *decode, std::unique_ptr<Gf
     if (decode->isNull()) {
         nComps = colorSpace->getNComps();
         colorSpace->getDefaultRanges(decodeLow, decodeRange, maxPixel);
-    } else if (decode->isArray()) {
-        const Array *decodeArray = decode->getArray();
+    } else if (const Array *decodeArray = decode->getIfArray()) {
         nComps = decodeArray->getLength() / 2;
         if (nComps < colorSpace->getNComps()) {
             goto err1;
@@ -7080,8 +7072,7 @@ bool GfxState::parseBlendMode(Object *obj, GfxBlendMode *mode)
         }
         return false;
     }
-    if (obj->isArray()) {
-        const Array *blendModesArray = obj->getArray();
+    if (const Array *blendModesArray = obj->getIfArray()) {
         for (i = 0; i < blendModesArray->getLength(); ++i) {
             Object obj2 = blendModesArray->get(i);
             if (!obj2.isName()) {

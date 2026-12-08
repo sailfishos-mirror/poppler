@@ -338,11 +338,11 @@ bool Catalog::cacheSubTree()
     }
 
     Object kids = pagesList->back().dictLookup("Kids");
-    if (!kids.isArray()) {
+    const Array *kidsArray = kids.getIfArray();
+    if (!kidsArray) {
         error(errSyntaxError, -1, "Kids object (page {0:uld}) is wrong type ({1:s})", pages.size() + 1, kids.getTypeName());
         return false;
     }
-    Array *kidsArray = kids.getArray();
 
     int kidsIdx = kidsIdxList->back();
     if (kidsIdx >= kidsArray->getLength()) {
@@ -738,8 +738,7 @@ void NameTree::parse(const Object *tree, RefRecursionChecker &seen)
 
     // leaf node
     Object names = tree->dictLookup("Names");
-    if (names.isArray()) {
-        const Array *namesArray = names.getArray();
+    if (const Array *namesArray = names.getIfArray()) {
         for (int i = 0; i < namesArray->getLength(); i += 2) {
             auto entry = std::make_unique<Entry>(*namesArray, i);
             entries.push_back(std::move(entry));
@@ -753,8 +752,7 @@ void NameTree::parse(const Object *tree, RefRecursionChecker &seen)
         error(errSyntaxError, -1, "loop in NameTree (numObj: {0:d})", ref.num);
         return;
     }
-    if (kids.isArray()) {
-        Array *kidsArray = kids.getArray();
+    if (const Array *kidsArray = kids.getIfArray()) {
         for (int i = 0; i < kidsArray->getLength(); ++i) {
             const Object kid = kidsArray->get(i, &ref);
             if (!seen.insert(ref)) {

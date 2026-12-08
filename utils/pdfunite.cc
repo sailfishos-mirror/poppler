@@ -42,11 +42,11 @@ static void doMergeNameTree(PDFDoc *doc, XRef *srcXRef, XRef *countRef, int oldR
 {
     Object mergeNameArrayObj = mergeNameTree->lookup("Names");
     Object srcNameArrayObj = srcNameTree->lookup("Names");
-    if (mergeNameArrayObj.isArray() && srcNameArrayObj.isArray()) {
+    const Array *srcNameArray = srcNameArrayObj.getIfArray();
+    const Array *mergeNameArray = mergeNameArrayObj.getIfArray();
+    if (srcNameArray && mergeNameArray) {
         auto newNameArray = std::make_unique<Array>(srcXRef);
         int j = 0;
-        Array *srcNameArray = srcNameArrayObj.getArray();
-        Array *mergeNameArray = mergeNameArrayObj.getArray();
         for (int i = 0; i < srcNameArray->getLength() - 1; i += 2) {
             const Object &key = srcNameArray->getNF(i);
             const Object &value = srcNameArray->getNF(i + 1);
@@ -83,9 +83,8 @@ static void doMergeNameTree(PDFDoc *doc, XRef *srcXRef, XRef *countRef, int oldR
         }
         srcNameTree->set("Names", Object(std::move(newNameArray)));
         doc->markPageObjects(mergeNameTree, srcXRef, countRef, numOffset, oldRefNum, newRefNum);
-    } else if (srcNameArrayObj.isNull() && mergeNameArrayObj.isArray()) {
+    } else if (srcNameArrayObj.isNull() && mergeNameArray) {
         auto newNameArray = std::make_unique<Array>(srcXRef);
-        Array *mergeNameArray = mergeNameArrayObj.getArray();
         for (int i = 0; i < mergeNameArray->getLength() - 1; i += 2) {
             const Object &key = mergeNameArray->getNF(i);
             const Object &value = mergeNameArray->getNF(i + 1);
@@ -119,9 +118,9 @@ static bool doMergeFormDict(Dict *srcFormDict, Dict *mergeFormDict, int numOffse
 {
     Object srcFields = srcFormDict->lookup("Fields");
     Object mergeFields = mergeFormDict->lookup("Fields");
-    if (srcFields.isArray() && mergeFields.isArray()) {
-        Array *srcFieldsArray = srcFields.getArray();
-        Array *mergeFieldsArray = mergeFields.getArray();
+    Array *srcFieldsArray = srcFields.getIfArray();
+    const Array *mergeFieldsArray = mergeFields.getIfArray();
+    if (srcFieldsArray && mergeFieldsArray) {
         for (int i = 0; i < mergeFieldsArray->getLength(); i++) {
             const Object &value = mergeFieldsArray->getNF(i);
             if (!value.isRef()) {

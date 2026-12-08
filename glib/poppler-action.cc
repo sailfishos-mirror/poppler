@@ -454,8 +454,7 @@ static AnnotMovie *find_annot_movie_for_action(PopplerDocument *document, const 
             }
 
             Object annots = p->getAnnotsObject();
-            if (annots.isArray()) {
-                const Array *annotsArray = annots.getArray();
+            if (const Array *annotsArray = annots.getIfArray()) {
                 int j;
                 bool found = false;
 

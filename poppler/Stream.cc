@@ -194,8 +194,7 @@ std::unique_ptr<Stream> Stream::addFilters(std::unique_ptr<Stream> str, Dict *di
     }
     if (obj.isName()) {
         str = makeFilter(obj.getNameString(), std::move(str), &params, recursion, dict);
-    } else if (obj.isArray()) {
-        const Array *filtersArray = obj.getArray();
+    } else if (const Array *filtersArray = obj.getIfArray()) {
         const Array *paramsArray = params.isArray() ? params.getArray() : nullptr;
         for (i = 0; i < filtersArray->getLength(); ++i) {
             obj2 = filtersArray->get(i, recursion);

@@ -1443,8 +1443,7 @@ void PDFDoc::writeObject(Object *obj, OutStream *outStr, XRef *xRef, unsigned in
             if (stream->getKind() == strWeird && fileKey) {
                 Object filter = stream->getDict()->lookup("Filter");
                 if (!filter.isName("Crypt")) {
-                    if (filter.isArray()) {
-                        const Array *filtersArray = filter.getArray();
+                    if (const Array *filtersArray = filter.getIfArray()) {
                         for (int i = 0; i < filtersArray->getLength(); i++) {
                             Object filterEle = filtersArray->get(i);
                             if (filterEle.isName("Crypt")) {
@@ -1602,16 +1601,16 @@ Object PDFDoc::createTrailerDict(int uxrefSize, bool incrUpdate, Goffset startxR
     if (incrUpdate || hasEncrypt) {
         // only update the second part of the array
         Object obj4 = xRef->getTrailerDict()->getDict()->lookup("ID");
-        if (!obj4.isArray()) {
-            if (hasEncrypt) {
-                error(errSyntaxWarning, -1, "PDFDoc::createTrailerDict original file's ID entry isn't an array. Trying to continue");
-            }
-        } else {
+        if (obj4.isArray()) {
             auto array = std::make_unique<Array>(xRef);
             // Get the first part of the ID
             array->add(obj4.getArray()->get(0));
             array->add(Object(std::string(reinterpret_cast<const char *>(digest), 16)));
             trailerDict->set("ID", Object(std::move(array)));
+        } else {
+            if (hasEncrypt) {
+                error(errSyntaxWarning, -1, "PDFDoc::createTrailerDict original file's ID entry isn't an array. Trying to continue");
+            }
         }
     } else {
         // new file => same values for the two identifiers
@@ -1857,8 +1856,7 @@ bool PDFDoc::markAnnotations(Object *annotsObj, XRef *xRef, XRef *countRef, unsi
 {
     bool modified = false;
     Object annots = annotsObj->fetch(getXRef());
-    if (annots.isArray()) {
-        Array *array = annots.getArray();
+    if (Array *array = annots.getIfArray()) {
         for (int i = array->getLength() - 1; i >= 0; i--) {
             Object obj1 = array->get(i);
             if (Dict *dict = obj1.getIfDict()) {

@@ -81,8 +81,7 @@ void PageLabelInfo::parse(const Dict &tree, RefRecursionChecker &alreadyParsedRe
 {
     // leaf node
     Object nums = tree.lookup("Nums");
-    if (nums.isArray()) {
-        const Array *numsArray = nums.getArray();
+    if (const Array *numsArray = nums.getIfArray()) {
         for (int i = 0; i < numsArray->getLength(); i += 2) {
             Object obj = numsArray->get(i);
             if (!obj.isInt()) {
@@ -102,8 +101,7 @@ void PageLabelInfo::parse(const Dict &tree, RefRecursionChecker &alreadyParsedRe
     }
 
     Object kids = tree.lookup("Kids");
-    if (kids.isArray()) {
-        const Array *kidsArray = kids.getArray();
+    if (const Array *kidsArray = kids.getIfArray()) {
         for (int i = 0; i < kidsArray->getLength(); ++i) {
             Ref ref;
             const Object kid = kidsArray->get(i, &ref);

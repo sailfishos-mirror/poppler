@@ -600,8 +600,7 @@ void Gfx::display(Object *obj, DisplayType displayType)
         return;
     }
 
-    if (obj->isArray()) {
-        const Array *contentsArray = obj->getArray();
+    if (const Array *contentsArray = obj->getIfArray()) {
         for (int i = 0; i < contentsArray->getLength(); ++i) {
             Object obj2 = contentsArray->get(i);
             if (!obj2.isStream()) {
@@ -1007,8 +1006,7 @@ void Gfx::opSetExtGState(Object args[], int /*numArgs*/)
 #define SET_FONT_FROM_EXTGSTATE 0
 #if SET_FONT_FROM_EXTGSTATE //~ need to add a new version of GfxResources::lookupFont() that
     //~ takes an indirect ref instead of a name
-    if (dict->lookup("Font", &obj2)->isArray() && obj2.getArray()->getLength() == 2) {
-        const Array *fontArray = obj2.getArray();
+    if (const Array *fontArray = dict->lookup("Font", &obj2)->getIfArray(); fontArray && fontArray->getLength() == 2) {
         args2[0] = fontArray->get(0);
         args2[1] = fontArray->get(1);
         if (args2[0].isDict() && args2[1].isNum()) {
@@ -1146,11 +1144,10 @@ void Gfx::opSetExtGState(Object args[], int /*numArgs*/)
             }
             GfxColor backdropColor;
             obj3 = obj2.dictLookup("BC");
-            if ((haveBackdropColor = obj3.isArray())) {
+            if (const Array *backdropArray = obj3.getIfArray(); (haveBackdropColor = backdropArray != nullptr)) {
                 for (int &c : backdropColor.c) {
                     c = 0;
                 }
-                const Array *backdropArray = obj3.getArray();
                 for (int i = 0; i < backdropArray->getLength() && i < gfxColorMaxComps; ++i) {
                     Object obj4 = backdropArray->get(i);
                     if (obj4.isNum()) {
@@ -1191,8 +1188,7 @@ void Gfx::opSetExtGState(Object args[], int /*numArgs*/)
         }
     }
     obj2 = dict->lookup("Font");
-    if (obj2.isArray()) {
-        Array *fontArray = obj2.getArray();
+    if (const Array *fontArray = obj2.getIfArray()) {
         if (fontArray->getLength() == 2) {
             const Object &fargs0 = fontArray->getNF(0);
             Object fargs1 = fontArray->get(1);
@@ -1226,8 +1222,7 @@ void Gfx::opSetExtGState(Object args[], int /*numArgs*/)
         opSetMiterLimit(&obj2, 1);
     }
     obj2 = dict->lookup("D");
-    if (obj2.isArray()) {
-        Array *dArray = obj2.getArray();
+    if (const Array *dArray = obj2.getIfArray()) {
         if (dArray->getLength() == 2) {
             Object dargs[2];
 
@@ -1269,11 +1264,11 @@ void Gfx::doSoftMask(Object *str, bool alpha, GfxColorSpace *blendingColorSpace,
 
     // get bounding box
     obj1 = dict->lookup("BBox");
-    if (!obj1.isArray()) {
+    const Array *bboxArray = obj1.getIfArray();
+    if (!bboxArray) {
         error(errSyntaxError, getPos(), "Bad form bounding box");
         return;
     }
-    const Array *bboxArray = obj1.getArray();
     for (i = 0; i < 4; ++i) {
         Object obj2 = bboxArray->get(i);
         if (obj2.isNum()) [[likely]] {
@@ -1286,8 +1281,7 @@ void Gfx::doSoftMask(Object *str, bool alpha, GfxColorSpace *blendingColorSpace,
 
     // get matrix
     obj1 = dict->lookup("Matrix");
-    if (obj1.isArray()) {
-        const Array *matrixArray = obj1.getArray();
+    if (const Array *matrixArray = obj1.getIfArray()) {
         for (i = 0; i < 6; ++i) {
             Object obj2 = matrixArray->get(i);
             if (obj2.isNum()) [[likely]] {
@@ -4361,8 +4355,7 @@ void Gfx::doImage(Object *ref, Stream *str, bool inlineImg)
             obj1 = dict->lookup("D");
         }
         if (obj1.isArray()) {
-            Object obj2;
-            obj2 = obj1.getArray()->get(0);
+            Object obj2 = obj1.getArray()->get(0);
             // Table 4.39 says /Decode must be [1 0] or [0 1]. Adobe
             // accepts [1.0 0.0] as well.
             if (obj2.isNum() && obj2.getNum() >= 0.9) {
@@ -4595,8 +4588,7 @@ void Gfx::doImage(Object *ref, Stream *str, bool inlineImg)
             }
             // handle the Matte entry
             obj1 = maskDict->lookup("Matte");
-            if (obj1.isArray()) {
-                const Array *matteArray = obj1.getArray();
+            if (const Array *matteArray = obj1.getIfArray()) {
                 if (matteArray->getLength() != colorMap.getColorSpace()->getNComps()) {
                     error(errSyntaxError, -1, "Matte entry should have {0:d} components but has {1:d}", colorMap.getColorSpace()->getNComps(), matteArray->getLength());
                 } else if (maskWidth != width || maskHeight != height) {
@@ -4619,9 +4611,8 @@ void Gfx::doImage(Object *ref, Stream *str, bool inlineImg)
                 }
             }
             haveSoftMask = true;
-        } else if (maskObj.isArray()) {
+        } else if (const Array *maskArray = maskObj.getIfArray()) {
             // color key mask
-            const Array *maskArray = maskObj.getArray();
             for (int i = 0; i < maskArray->getLength() && i < 2 * gfxColorMaxComps; ++i) {
                 obj1 = maskArray->get(i);
                 if (obj1.isInt()) {
@@ -4838,12 +4829,12 @@ void Gfx::doForm(Object *str)
 
     // get bounding box
     Object bboxObj = dict->lookup("BBox");
-    if (!bboxObj.isArray()) {
+    const Array *bboxArray = bboxObj.getIfArray();
+    if (!bboxArray) {
         error(errSyntaxError, getPos(), "Bad form bounding box");
         ocState = ocSaved;
         return;
     }
-    const Array *bboxArray = bboxObj.getArray();
     for (i = 0; i < 4; ++i) {
         obj1 = bboxArray->get(i);
         if (obj1.isNum()) [[likely]] {
@@ -4856,8 +4847,7 @@ void Gfx::doForm(Object *str)
 
     // get matrix
     Object matrixObj = dict->lookup("Matrix");
-    if (matrixObj.isArray()) {
-        const Array *matrixArray = matrixObj.getArray();
+    if (const Array *matrixArray = matrixObj.getIfArray()) {
         for (i = 0; i < 6; ++i) {
             obj1 = matrixArray->get(i);
             if (obj1.isNum()) [[likely]] {
@@ -5310,11 +5300,11 @@ void Gfx::drawAnnot(Object *str, AnnotBorder *border, AnnotColor *aColor, double
 
         // get the form bounding box
         Object bboxObj = dict->lookup("BBox");
-        if (!bboxObj.isArray()) {
+        const Array *bboxArray = bboxObj.getIfArray();
+        if (!bboxArray) {
             error(errSyntaxError, getPos(), "Bad form bounding box");
             return;
         }
-        const Array *bboxArray = bboxObj.getArray();
         for (i = 0; i < 4; ++i) {
             Object obj1 = bboxArray->get(i);
             if (obj1.isNum()) [[likely]] {

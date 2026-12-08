@@ -366,6 +366,11 @@ public:
         OBJECT_TYPE_CHECK(objArray);
         return std::get<std::shared_ptr<Array>>(data).get();
     }
+    Array *getIfArray() const
+    {
+        CHECK_NOT_DEAD;
+        return type == objArray ? std::get<std::shared_ptr<Array>>(data).get() : nullptr;
+    }
     Dict *getDict() const
     {
         OBJECT_TYPE_CHECK(objDict);

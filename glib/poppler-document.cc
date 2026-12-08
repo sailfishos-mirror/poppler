@@ -3235,11 +3235,11 @@ static GList *get_optional_content_rbgroups(const OCGs *ocg)
             GList *group = nullptr;
 
             Object obj = rb->get(i);
-            if (!obj.isArray()) {
+            rb_array = obj.getIfArray();
+            if (!rb_array) {
                 continue;
             }
 
-            rb_array = obj.getArray();
             for (j = 0; j < rb_array->getLength(); ++j) {
                 OptionalContentGroup *oc;
 

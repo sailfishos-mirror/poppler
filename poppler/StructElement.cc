@@ -1022,8 +1022,7 @@ void StructElement::parse(Dict *element)
             Object attr = treeRoot->getClassMap()->lookup(classes.getNameString());
             if (attr.isDict()) {
                 parseAttributes(attr.getDict(), true);
-            } else if (attr.isArray()) {
-                const Array *attributesArray = attr.getArray();
+            } else if (const Array *attributesArray = attr.getIfArray()) {
                 for (int i = 0; i < attributesArray->getLength(); i++) {
                     unsigned attrIndex = getNumAttributes();
                     Object iobj = attributesArray->get(i);
@@ -1126,8 +1125,7 @@ StructElement *StructElement::parseChild(const Object *ref, Object *childObj, Re
 void StructElement::parseChildren(Dict *element, RefRecursionChecker &seen)
 {
     Object kids = element->lookup("K");
-    if (kids.isArray()) {
-        Array *kidsArray = kids.getArray();
+    if (const Array *kidsArray = kids.getIfArray()) {
         for (int i = 0; i < kidsArray->getLength(); i++) {
             Object obj = kidsArray->get(i);
             const Object &ref = kidsArray->getNF(i);
@@ -1145,8 +1143,7 @@ void StructElement::parseAttributes(Dict *attributes, bool keepExisting)
     if (owner.isName("UserProperties")) {
         // In this case /P is an array of UserProperty dictionaries
         Object userProperties = attributes->lookup("P");
-        if (userProperties.isArray()) {
-            const Array *userPropertiesArray = userProperties.getArray();
+        if (const Array *userPropertiesArray = userProperties.getIfArray()) {
             for (int i = 0; i < userPropertiesArray->getLength(); i++) {
                 Object property = userPropertiesArray->get(i);
                 if (property.isDict()) {

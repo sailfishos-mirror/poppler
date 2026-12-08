@@ -1683,8 +1683,7 @@ void PSOutputDev::writeDocSetup(Catalog *catalog, const std::vector<int> &pageLi
             setupResources(obj1.getDict());
         }
         obj1 = acroForm->dictLookup("Fields");
-        if (obj1.isArray()) {
-            const Array *fieldsArray = obj1.getArray();
+        if (const Array *fieldsArray = obj1.getIfArray()) {
             for (int i = 0; i < fieldsArray->getLength(); ++i) {
                 Object obj2 = fieldsArray->get(i);
                 if (obj2.isDict()) {
@@ -2950,11 +2949,11 @@ void PSOutputDev::setupForm(Ref id, Object *strObj)
 
     // get bounding box
     Object bboxObj = dict->lookup("BBox");
-    if (!bboxObj.isArray()) {
+    const Array *bboxArray = bboxObj.getIfArray();
+    if (!bboxArray) {
         error(errSyntaxError, -1, "Bad form bounding box");
         return;
     }
-    const Array *bboxArray = bboxObj.getArray();
     for (int i = 0; i < 4; ++i) {
         Object obj1 = bboxArray->get(i);
         bbox[i] = obj1.getNum();
@@ -2962,8 +2961,7 @@ void PSOutputDev::setupForm(Ref id, Object *strObj)
 
     // get matrix
     Object matrixObj = dict->lookup("Matrix");
-    if (matrixObj.isArray()) {
-        const Array *matrixArray = matrixObj.getArray();
+    if (const Array *matrixArray = matrixObj.getIfArray()) {
         for (int i = 0; i < 6; ++i) {
             Object obj1 = matrixArray->get(i);
             m[i] = obj1.getNum();
@@ -6818,8 +6816,7 @@ void PSOutputDev::opiBegin13(GfxState *state, const Dict &dict)
     //~ need to handle multiple lines
 
     obj1 = dict.lookup("CropFixed");
-    if (obj1.isArray()) {
-        const Array *cropFixedArray = obj1.getArray();
+    if (const Array *cropFixedArray = obj1.getIfArray()) {
         obj2 = cropFixedArray->get(0);
         ulx = obj2.getNum();
         obj2 = cropFixedArray->get(1);
@@ -6832,8 +6829,7 @@ void PSOutputDev::opiBegin13(GfxState *state, const Dict &dict)
     }
 
     obj1 = dict.lookup("GrayMap");
-    if (obj1.isArray()) {
-        const Array *grayMapArray = obj1.getArray();
+    if (const Array *grayMapArray = obj1.getIfArray()) {
         writePS("%ALDImageGrayMap:");
         for (i = 0; i < grayMapArray->getLength(); i += 16) {
             if (i > 0) {

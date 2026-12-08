@@ -211,7 +211,7 @@ static AnnotExternalDataType parseAnnotExternalData(Dict *dict)
     return type;
 }
 
-static std::unique_ptr<PDFRectangle> parseDiffRectangle(Array *array, PDFRectangle *rect)
+static std::unique_ptr<PDFRectangle> parseDiffRectangle(const Array *array, const PDFRectangle *rect)
 {
     if (array->getLength() == 4) {
         // deltas
@@ -1133,16 +1133,14 @@ AnnotAppearanceCharacs::AnnotAppearanceCharacs(Dict *dict)
     }
 
     obj1 = dict->lookup("BC");
-    if (obj1.isArray()) {
-        Array *colorComponents = obj1.getArray();
+    if (const Array *colorComponents = obj1.getIfArray()) {
         if (colorComponents->getLength() > 0) {
             borderColor = std::make_unique<AnnotColor>(*colorComponents);
         }
     }
 
     obj1 = dict->lookup("BG");
-    if (obj1.isArray()) {
-        Array *colorComponents = obj1.getArray();
+    if (const Array *colorComponents = obj1.getIfArray()) {
         if (colorComponents->getLength() > 0) {
             backColor = std::make_unique<AnnotColor>(*colorComponents);
         }
@@ -7676,8 +7674,7 @@ AnnotRichMedia::Deactivation::Condition AnnotRichMedia::Deactivation::getConditi
 AnnotRichMedia::Content::Content(Dict *dict)
 {
     Object obj1 = dict->lookup("Configurations");
-    if (obj1.isArray()) {
-        const Array *configurationsArray = obj1.getArray();
+    if (const Array *configurationsArray = obj1.getIfArray()) {
         int numberOfConfigurations = configurationsArray->getLength();
         configurations.reserve(numberOfConfigurations);
 
@@ -7694,8 +7691,7 @@ AnnotRichMedia::Content::Content(Dict *dict)
     obj1 = dict->lookup("Assets");
     if (obj1.isDict()) {
         Object obj2 = obj1.getDict()->lookup("Names");
-        if (obj2.isArray()) {
-            const Array *namesArray = obj2.getArray();
+        if (const Array *namesArray = obj2.getIfArray()) {
             const int length = namesArray->getLength() / 2;
             assets.reserve(length);
 
@@ -7738,8 +7734,7 @@ const Object *AnnotRichMedia::Asset::getFileSpec() const
 AnnotRichMedia::Configuration::Configuration(Dict *dict)
 {
     Object obj1 = dict->lookup("Instances");
-    if (obj1.isArray()) {
-        const Array *instancesArray = obj1.getArray();
+    if (const Array *instancesArray = obj1.getIfArray()) {
         int numberOfInstances = instancesArray->getLength();
         instances.reserve(numberOfInstances);
 
@@ -7882,8 +7877,7 @@ Annots::Annots(PDFDoc *docA, int page, Object *annotsObj)
 {
     doc = docA;
 
-    if (annotsObj->isArray()) {
-        Array *annotsArray = annotsObj->getArray();
+    if (const Array *annotsArray = annotsObj->getIfArray()) {
         for (int i = 0; i < annotsArray->getLength(); ++i) {
             // get the Ref to this annot and pass it to Annot constructor
             // this way, it'll be possible for the annot to retrieve the corresponding

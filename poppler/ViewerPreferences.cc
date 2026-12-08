@@ -89,8 +89,7 @@ ViewerPreferences::ViewerPreferences(const Dict &prefDict)
     }
 
     obj = prefDict.lookup("PrintPageRange");
-    if (obj.isArray()) {
-        Array *range = obj.getArray();
+    if (const Array *range = obj.getIfArray()) {
         int length = range->getLength();
         int pageNumber1, pageNumber2;
 

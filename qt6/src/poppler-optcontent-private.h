@@ -43,7 +43,7 @@ class OptContentModelPrivate;
 class RadioButtonGroup
 {
 public:
-    RadioButtonGroup(OptContentModelPrivate *ocModel, Array *rbarray);
+    RadioButtonGroup(OptContentModelPrivate *ocModel, const Array *rbarray);
     ~RadioButtonGroup();
     QSet<OptContentItem *> setItemOn(OptContentItem *itemToSetOn);
 

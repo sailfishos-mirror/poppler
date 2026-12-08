@@ -766,8 +766,7 @@ bool XRef::readXRefStream(Stream *xrefStr, Goffset *pos)
     }
 
     const Object &idx = dict->lookupNF("Index");
-    if (idx.isArray()) {
-        const Array *indexArray = idx.getArray();
+    if (const Array *indexArray = idx.getIfArray()) {
         for (int i = 0; i + 1 < indexArray->getLength(); i += 2) {
             obj = indexArray->get(i);
             if (!obj.isInt()) {

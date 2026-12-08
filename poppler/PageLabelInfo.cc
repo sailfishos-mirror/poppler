@@ -82,8 +82,9 @@ void PageLabelInfo::parse(const Dict &tree, RefRecursionChecker &alreadyParsedRe
     // leaf node
     Object nums = tree.lookup("Nums");
     if (nums.isArray()) {
-        for (int i = 0; i < nums.arrayGetLength(); i += 2) {
-            Object obj = nums.arrayGet(i);
+        const Array *numsArray = nums.getArray();
+        for (int i = 0; i < numsArray->getLength(); i += 2) {
+            Object obj = numsArray->get(i);
             if (!obj.isInt()) {
                 continue;
             }
@@ -91,7 +92,7 @@ void PageLabelInfo::parse(const Dict &tree, RefRecursionChecker &alreadyParsedRe
             if (base < 0) {
                 continue;
             }
-            obj = nums.arrayGet(i + 1);
+            obj = numsArray->get(i + 1);
             if (!obj.isDict()) {
                 continue;
             }

@@ -519,12 +519,13 @@ AnnotBorder::AnnotBorder()
 bool AnnotBorder::parseDashArray(Object *dashObj)
 {
     bool correct = true;
-    const int tempLength = dashObj->arrayGetLength();
+    const Array *dashArray = dashObj->getArray();
+    const int tempLength = dashArray->getLength();
     std::vector<double> tempDash(tempLength);
 
     // TODO: check not all zero (Line Dash Pattern Page 217 PDF 8.1)
     for (int i = 0; i < tempLength && i < DASH_LIMIT && correct; i++) {
-        const Object obj1 = dashObj->arrayGet(i);
+        const Object obj1 = dashArray->get(i);
         if (obj1.isNum()) {
             tempDash[i] = obj1.getNum();
 
@@ -924,8 +925,9 @@ AnnotIconFit::AnnotIconFit(Dict *dict)
 
     obj1 = dict->lookup("A");
     if (obj1.isArrayOfLength(2)) {
-        left = obj1.arrayGet(0).getNumWithDefaultValue(0);
-        bottom = obj1.arrayGet(1).getNumWithDefaultValue(0);
+        const Array *alignArray = obj1.getArray();
+        left = alignArray->get(0).getNumWithDefaultValue(0);
+        bottom = alignArray->get(1).getNumWithDefaultValue(0);
 
         if (left < 0 || left > 1) {
             left = 0.5;
@@ -1321,10 +1323,11 @@ void Annot::initialize(PDFDoc *docA, Dict *dict)
     rect = std::make_unique<PDFRectangle>();
     obj1 = dict->lookup("Rect");
     if (obj1.isArrayOfLength(4)) {
-        rect->x1 = obj1.arrayGet(0).getNumWithDefaultValue(0);
-        rect->y1 = obj1.arrayGet(1).getNumWithDefaultValue(0);
-        rect->x2 = obj1.arrayGet(2).getNumWithDefaultValue(1);
-        rect->y2 = obj1.arrayGet(3).getNumWithDefaultValue(1);
+        const Array *rectArray = obj1.getArray();
+        rect->x1 = rectArray->get(0).getNumWithDefaultValue(0);
+        rect->y1 = rectArray->get(1).getNumWithDefaultValue(0);
+        rect->x2 = rectArray->get(2).getNumWithDefaultValue(1);
+        rect->y2 = rectArray->get(3).getNumWithDefaultValue(1);
 
         if (rect->x1 > rect->x2) {
             double t = rect->x1;
@@ -1663,7 +1666,7 @@ double Annot::getYMax() const
 
 void Annot::readArrayNum(const Object &pdfArray, int key, double *value)
 {
-    Object valueObject = pdfArray.arrayGet(key);
+    Object valueObject = pdfArray.getArray()->get(key);
     if (valueObject.isNum()) {
         *value = valueObject.getNum();
     } else {
@@ -2930,14 +2933,15 @@ void AnnotFreeText::initialize(Dict *dict)
 
     obj1 = dict->lookup("CL");
     if (obj1.isArrayOfLengthAtLeast(4)) {
-        const double x1 = obj1.arrayGet(0).getNumWithDefaultValue(0);
-        const double y1 = obj1.arrayGet(1).getNumWithDefaultValue(0);
-        const double x2 = obj1.arrayGet(2).getNumWithDefaultValue(0);
-        const double y2 = obj1.arrayGet(3).getNumWithDefaultValue(0);
+        const Array *calloutArray = obj1.getArray();
+        const double x1 = calloutArray->get(0).getNumWithDefaultValue(0);
+        const double y1 = calloutArray->get(1).getNumWithDefaultValue(0);
+        const double x2 = calloutArray->get(2).getNumWithDefaultValue(0);
+        const double y2 = calloutArray->get(3).getNumWithDefaultValue(0);
 
-        if (obj1.arrayGetLength() == 6) {
-            const double x3 = obj1.arrayGet(4).getNumWithDefaultValue(0);
-            const double y3 = obj1.arrayGet(5).getNumWithDefaultValue(0);
+        if (calloutArray->getLength() == 6) {
+            const double x3 = calloutArray->get(4).getNumWithDefaultValue(0);
+            const double y3 = calloutArray->get(5).getNumWithDefaultValue(0);
             calloutLine = std::make_unique<AnnotCalloutMultiLine>(x1, y1, x2, y2, x3, y3);
         } else {
             calloutLine = std::make_unique<AnnotCalloutLine>(x1, y1, x2, y2);
@@ -3672,10 +3676,11 @@ void AnnotLine::initialize(Dict *dict)
 
     obj1 = dict->lookup("L");
     if (obj1.isArrayOfLength(4)) {
-        const double x1 = obj1.arrayGet(0).getNumWithDefaultValue(0);
-        const double y1 = obj1.arrayGet(1).getNumWithDefaultValue(0);
-        const double x2 = obj1.arrayGet(2).getNumWithDefaultValue(0);
-        const double y2 = obj1.arrayGet(3).getNumWithDefaultValue(0);
+        const Array *coordsArray = obj1.getArray();
+        const double x1 = coordsArray->get(0).getNumWithDefaultValue(0);
+        const double y1 = coordsArray->get(1).getNumWithDefaultValue(0);
+        const double x2 = coordsArray->get(2).getNumWithDefaultValue(0);
+        const double y2 = coordsArray->get(3).getNumWithDefaultValue(0);
 
         coord1 = std::make_unique<AnnotCoord>(x1, y1);
         coord2 = std::make_unique<AnnotCoord>(x2, y2);
@@ -3686,16 +3691,17 @@ void AnnotLine::initialize(Dict *dict)
 
     obj1 = dict->lookup("LE");
     if (obj1.isArrayOfLength(2)) {
+        const Array *lineEndingArray = obj1.getArray();
         Object obj2;
 
-        obj2 = obj1.arrayGet(0);
+        obj2 = lineEndingArray->get(0);
         if (obj2.isName()) {
             startStyle = parseAnnotLineEndingStyle(obj2);
         } else {
             startStyle = annotLineEndingNone;
         }
 
-        obj2 = obj1.arrayGet(1);
+        obj2 = lineEndingArray->get(1);
         if (obj2.isName()) {
             endStyle = parseAnnotLineEndingStyle(obj2);
         } else {
@@ -3764,8 +3770,9 @@ void AnnotLine::initialize(Dict *dict)
 
     obj1 = dict->lookup("CO");
     if (obj1.isArrayOfLength(2)) {
-        captionTextHorizontal = obj1.arrayGet(0).getNumWithDefaultValue(0);
-        captionTextVertical = obj1.arrayGet(1).getNumWithDefaultValue(0);
+        const Array *captionOffsetArray = obj1.getArray();
+        captionTextHorizontal = captionOffsetArray->get(0).getNumWithDefaultValue(0);
+        captionTextVertical = captionOffsetArray->get(1).getNumWithDefaultValue(0);
     } else {
         captionTextHorizontal = captionTextVertical = 0;
     }
@@ -6571,13 +6578,14 @@ void AnnotPolygon::initialize(Dict *dict)
 
     obj1 = dict->lookup("LE");
     if (obj1.isArrayOfLength(2)) {
-        Object obj2 = obj1.arrayGet(0);
+        const Array *lineEndingArray = obj1.getArray();
+        Object obj2 = lineEndingArray->get(0);
         if (obj2.isName()) {
             startStyle = parseAnnotLineEndingStyle(obj2);
         } else {
             startStyle = annotLineEndingNone;
         }
-        obj2 = obj1.arrayGet(1);
+        obj2 = lineEndingArray->get(1);
         if (obj2.isName()) {
             endStyle = parseAnnotLineEndingStyle(obj2);
         } else {
@@ -7669,11 +7677,12 @@ AnnotRichMedia::Content::Content(Dict *dict)
 {
     Object obj1 = dict->lookup("Configurations");
     if (obj1.isArray()) {
-        int numberOfConfigurations = obj1.arrayGetLength();
+        const Array *configurationsArray = obj1.getArray();
+        int numberOfConfigurations = configurationsArray->getLength();
         configurations.reserve(numberOfConfigurations);
 
         for (int i = 0; i < numberOfConfigurations; ++i) {
-            Object obj2 = obj1.arrayGet(i);
+            Object obj2 = configurationsArray->get(i);
             if (obj2.isDict()) {
                 configurations.push_back(std::make_unique<AnnotRichMedia::Configuration>(obj2.getDict()));
             } else {
@@ -7686,12 +7695,13 @@ AnnotRichMedia::Content::Content(Dict *dict)
     if (obj1.isDict()) {
         Object obj2 = obj1.getDict()->lookup("Names");
         if (obj2.isArray()) {
-            const int length = obj2.arrayGetLength() / 2;
+            const Array *namesArray = obj2.getArray();
+            const int length = namesArray->getLength() / 2;
             assets.reserve(length);
 
             for (int i = 0; i < length; ++i) {
-                Object objKey = obj2.arrayGet(2 * i);
-                Object objVal = obj2.arrayGet(2 * i + 1);
+                Object objKey = namesArray->get(2 * i);
+                Object objVal = namesArray->get(2 * i + 1);
 
                 if (!objKey.isString() || objVal.isNull()) {
                     error(errSyntaxError, -1, "Bad Annot Asset");
@@ -7729,11 +7739,12 @@ AnnotRichMedia::Configuration::Configuration(Dict *dict)
 {
     Object obj1 = dict->lookup("Instances");
     if (obj1.isArray()) {
-        int numberOfInstances = obj1.arrayGetLength();
+        const Array *instancesArray = obj1.getArray();
+        int numberOfInstances = instancesArray->getLength();
         instances.reserve(numberOfInstances);
 
         for (int i = 0; i < numberOfInstances; ++i) {
-            Object obj2 = obj1.arrayGet(i);
+            Object obj2 = instancesArray->get(i);
             if (obj2.isDict()) {
                 instances.push_back(std::make_unique<AnnotRichMedia::Instance>(obj2.getDict()));
             } else {

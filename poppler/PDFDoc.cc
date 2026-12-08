@@ -785,8 +785,9 @@ bool PDFDoc::getID(GooString *permanent_id, GooString *update_id) const
     Object obj = xref->getTrailerDict()->dictLookup("ID");
 
     if (obj.isArrayOfLength(2)) {
+        const Array *idArray = obj.getArray();
         if (permanent_id) {
-            Object obj2 = obj.arrayGet(0);
+            Object obj2 = idArray->get(0);
             if (obj2.isString()) {
                 if (!get_id(obj2.getString(), permanent_id)) {
                     return false;
@@ -798,7 +799,7 @@ bool PDFDoc::getID(GooString *permanent_id, GooString *update_id) const
         }
 
         if (update_id) {
-            Object obj2 = obj.arrayGet(1);
+            Object obj2 = idArray->get(1);
             if (obj2.isString()) {
                 if (!get_id(obj2.getString(), update_id)) {
                     return false;
@@ -1443,8 +1444,9 @@ void PDFDoc::writeObject(Object *obj, OutStream *outStr, XRef *xRef, unsigned in
                 Object filter = stream->getDict()->lookup("Filter");
                 if (!filter.isName("Crypt")) {
                     if (filter.isArray()) {
-                        for (int i = 0; i < filter.arrayGetLength(); i++) {
-                            Object filterEle = filter.arrayGet(i);
+                        const Array *filtersArray = filter.getArray();
+                        for (int i = 0; i < filtersArray->getLength(); i++) {
+                            Object filterEle = filtersArray->get(i);
                             if (filterEle.isName("Crypt")) {
                                 removeFilter = false;
                                 break;
@@ -1607,7 +1609,7 @@ Object PDFDoc::createTrailerDict(int uxrefSize, bool incrUpdate, Goffset startxR
         } else {
             auto array = std::make_unique<Array>(xRef);
             // Get the first part of the ID
-            array->add(obj4.arrayGet(0));
+            array->add(obj4.getArray()->get(0));
             array->add(Object(std::string(reinterpret_cast<const char *>(digest), 16)));
             trailerDict->set("ID", Object(std::move(array)));
         }

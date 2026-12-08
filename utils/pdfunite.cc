@@ -251,8 +251,9 @@ int main(int argc, char *argv[])
                             if (idf.isString()) {
                                 const std::string &gidf = idf.getString();
                                 bool removeIntent = true;
-                                for (int k = 0; k < pageintents.arrayGetLength(); k++) {
-                                    Object pgintent = pageintents.arrayGet(k, 0);
+                                const Array *pageIntentsArray = pageintents.getArray();
+                                for (int k = 0; k < pageIntentsArray->getLength(); k++) {
+                                    Object pgintent = pageIntentsArray->get(k, 0);
                                     if (pgintent.isDict()) {
                                         Object pgidf = pgintent.dictLookup("OutputConditionIdentifier");
                                         if (pgidf.isString()) {
@@ -371,8 +372,9 @@ int main(int argc, char *argv[])
     // insert OutputIntents
     if (intentsObj.isArrayOfLengthAtLeast(1)) {
         outStr->printf(" /OutputIntents [");
-        for (int j = 0; j < intentsObj.arrayGetLength(); j++) {
-            Object intent = intentsObj.arrayGet(j, 0);
+        const Array *intentsArray = intentsObj.getArray();
+        for (int j = 0; j < intentsArray->getLength(); j++) {
+            Object intent = intentsArray->get(j, 0);
             if (intent.isDict()) {
                 PDFDoc::writeObject(&intent, outStr, yRef, 0, nullptr, cryptRC4, 0, 0, 0);
             }

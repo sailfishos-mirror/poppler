@@ -195,10 +195,12 @@ std::unique_ptr<Stream> Stream::addFilters(std::unique_ptr<Stream> str, Dict *di
     if (obj.isName()) {
         str = makeFilter(obj.getNameString(), std::move(str), &params, recursion, dict);
     } else if (obj.isArray()) {
-        for (i = 0; i < obj.arrayGetLength(); ++i) {
-            obj2 = obj.arrayGet(i, recursion);
-            if (params.isArray()) {
-                params2 = params.arrayGet(i, recursion);
+        const Array *filtersArray = obj.getArray();
+        const Array *paramsArray = params.isArray() ? params.getArray() : nullptr;
+        for (i = 0; i < filtersArray->getLength(); ++i) {
+            obj2 = filtersArray->get(i, recursion);
+            if (paramsArray) {
+                params2 = paramsArray->get(i, recursion);
             } else {
                 params2.setToNull();
             }

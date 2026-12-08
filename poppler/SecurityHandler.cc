@@ -197,7 +197,7 @@ StandardSecurityHandler::StandardSecurityHandler(PDFDoc *docA, Object *encryptDi
             userKey = std::make_unique<GooString>(userKeyObj.getString());
             if (encVersion >= 1 && encVersion <= 2 && encRevision >= 2 && encRevision <= 3) {
                 if (fileIDObj.isArray()) {
-                    Object fileIDObj1 = fileIDObj.arrayGet(0);
+                    Object fileIDObj1 = fileIDObj.getArray()->get(0);
                     if (fileIDObj1.isString()) {
                         fileID = std::make_unique<GooString>(fileIDObj1.getString());
                     } else {

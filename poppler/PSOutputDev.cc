@@ -1684,8 +1684,9 @@ void PSOutputDev::writeDocSetup(Catalog *catalog, const std::vector<int> &pageLi
         }
         obj1 = acroForm->dictLookup("Fields");
         if (obj1.isArray()) {
-            for (int i = 0; i < obj1.arrayGetLength(); ++i) {
-                Object obj2 = obj1.arrayGet(i);
+            const Array *fieldsArray = obj1.getArray();
+            for (int i = 0; i < fieldsArray->getLength(); ++i) {
+                Object obj2 = fieldsArray->get(i);
                 if (obj2.isDict()) {
                     Object obj3 = obj2.dictLookup("DR");
                     if (obj3.isDict()) {
@@ -2953,16 +2954,18 @@ void PSOutputDev::setupForm(Ref id, Object *strObj)
         error(errSyntaxError, -1, "Bad form bounding box");
         return;
     }
+    const Array *bboxArray = bboxObj.getArray();
     for (int i = 0; i < 4; ++i) {
-        Object obj1 = bboxObj.arrayGet(i);
+        Object obj1 = bboxArray->get(i);
         bbox[i] = obj1.getNum();
     }
 
     // get matrix
     Object matrixObj = dict->lookup("Matrix");
     if (matrixObj.isArray()) {
+        const Array *matrixArray = matrixObj.getArray();
         for (int i = 0; i < 6; ++i) {
-            Object obj1 = matrixObj.arrayGet(i);
+            Object obj1 = matrixArray->get(i);
             m[i] = obj1.getNum();
         }
     } else {
@@ -6684,22 +6687,24 @@ void PSOutputDev::opiBegin20(GfxState * /*state*/, const Dict &dict)
 
     obj1 = dict.lookup("Size");
     if (obj1.isArrayOfLength(2)) {
-        obj2 = obj1.arrayGet(0);
+        const Array *sizeArray = obj1.getArray();
+        obj2 = sizeArray->get(0);
         width = obj2.getNum();
-        obj2 = obj1.arrayGet(1);
+        obj2 = sizeArray->get(1);
         height = obj2.getNum();
         writePSFmt("%%ImageDimensions: {0:.6g} {1:.6g}\n", width, height);
     }
 
     obj1 = dict.lookup("CropRect");
     if (obj1.isArrayOfLength(4)) {
-        obj2 = obj1.arrayGet(0);
+        const Array *cropRectArray = obj1.getArray();
+        obj2 = cropRectArray->get(0);
         left = obj2.getNum();
-        obj2 = obj1.arrayGet(1);
+        obj2 = cropRectArray->get(1);
         top = obj2.getNum();
-        obj2 = obj1.arrayGet(2);
+        obj2 = cropRectArray->get(2);
         right = obj2.getNum();
-        obj2 = obj1.arrayGet(3);
+        obj2 = cropRectArray->get(3);
         bottom = obj2.getNum();
         writePSFmt("%%ImageCropRect: {0:.6g} {1:.6g} {2:.6g} {3:.6g}\n", left, top, right, bottom);
     }
@@ -6713,12 +6718,13 @@ void PSOutputDev::opiBegin20(GfxState * /*state*/, const Dict &dict)
     if (obj1.isName()) {
         writePSFmt("%%ImageInks: {0:s}\n", obj1.getName());
     } else if (obj1.isArrayOfLengthAtLeast(1)) {
-        obj2 = obj1.arrayGet(0);
+        const Array *inksArray = obj1.getArray();
+        obj2 = inksArray->get(0);
         if (obj2.isName()) {
-            writePSFmt("%%ImageInks: {0:s} {1:d}", obj2.getName(), (obj1.arrayGetLength() - 1) / 2);
-            for (int i = 1; i + 1 < obj1.arrayGetLength(); i += 2) {
-                Object obj3 = obj1.arrayGet(i);
-                Object obj4 = obj1.arrayGet(i + 1);
+            writePSFmt("%%ImageInks: {0:s} {1:d}", obj2.getName(), (inksArray->getLength() - 1) / 2);
+            for (int i = 1; i + 1 < inksArray->getLength(); i += 2) {
+                Object obj3 = inksArray->get(i);
+                Object obj4 = inksArray->get(i + 1);
                 if (obj3.isString() && obj4.isNum()) {
                     writePS(" ");
                     writePSString(obj3.getString());
@@ -6735,9 +6741,10 @@ void PSOutputDev::opiBegin20(GfxState * /*state*/, const Dict &dict)
 
     obj1 = dict.lookup("IncludedImageDimensions");
     if (obj1.isArrayOfLength(2)) {
-        obj2 = obj1.arrayGet(0);
+        const Array *dimensionsArray = obj1.getArray();
+        obj2 = dimensionsArray->get(0);
         w = obj2.getInt();
-        obj2 = obj1.arrayGet(1);
+        obj2 = dimensionsArray->get(1);
         h = obj2.getInt();
         writePSFmt("%%IncludedImageDimensions: {0:d} {1:d}\n", w, h);
     }
@@ -6771,28 +6778,30 @@ void PSOutputDev::opiBegin13(GfxState *state, const Dict &dict)
 
     obj1 = dict.lookup("CropRect");
     if (obj1.isArrayOfLength(4)) {
-        obj2 = obj1.arrayGet(0);
+        const Array *cropRectArray = obj1.getArray();
+        obj2 = cropRectArray->get(0);
         left = obj2.getInt();
-        obj2 = obj1.arrayGet(1);
+        obj2 = cropRectArray->get(1);
         top = obj2.getInt();
-        obj2 = obj1.arrayGet(2);
+        obj2 = cropRectArray->get(2);
         right = obj2.getInt();
-        obj2 = obj1.arrayGet(3);
+        obj2 = cropRectArray->get(3);
         bottom = obj2.getInt();
         writePSFmt("%ALDImageCropRect: {0:d} {1:d} {2:d} {3:d}\n", left, top, right, bottom);
     }
 
     obj1 = dict.lookup("Color");
     if (obj1.isArrayOfLength(5)) {
-        obj2 = obj1.arrayGet(0);
+        const Array *colorArray = obj1.getArray();
+        obj2 = colorArray->get(0);
         c = obj2.getNum();
-        obj2 = obj1.arrayGet(1);
+        obj2 = colorArray->get(1);
         m = obj2.getNum();
-        obj2 = obj1.arrayGet(2);
+        obj2 = colorArray->get(2);
         y = obj2.getNum();
-        obj2 = obj1.arrayGet(3);
+        obj2 = colorArray->get(3);
         k = obj2.getNum();
-        obj2 = obj1.arrayGet(4);
+        obj2 = colorArray->get(4);
         if (obj2.isString()) {
             writePSFmt("%ALDImageColor: {0:.4g} {1:.4g} {2:.4g} {3:.4g} ", c, m, y, k);
             writePSString(obj2.getString());
@@ -6810,26 +6819,28 @@ void PSOutputDev::opiBegin13(GfxState *state, const Dict &dict)
 
     obj1 = dict.lookup("CropFixed");
     if (obj1.isArray()) {
-        obj2 = obj1.arrayGet(0);
+        const Array *cropFixedArray = obj1.getArray();
+        obj2 = cropFixedArray->get(0);
         ulx = obj2.getNum();
-        obj2 = obj1.arrayGet(1);
+        obj2 = cropFixedArray->get(1);
         uly = obj2.getNum();
-        obj2 = obj1.arrayGet(2);
+        obj2 = cropFixedArray->get(2);
         lrx = obj2.getNum();
-        obj2 = obj1.arrayGet(3);
+        obj2 = cropFixedArray->get(3);
         lry = obj2.getNum();
         writePSFmt("%ALDImageCropFixed: {0:.6g} {1:.6g} {2:.6g} {3:.6g}\n", ulx, uly, lrx, lry);
     }
 
     obj1 = dict.lookup("GrayMap");
     if (obj1.isArray()) {
+        const Array *grayMapArray = obj1.getArray();
         writePS("%ALDImageGrayMap:");
-        for (i = 0; i < obj1.arrayGetLength(); i += 16) {
+        for (i = 0; i < grayMapArray->getLength(); i += 16) {
             if (i > 0) {
                 writePS("\n%%+");
             }
-            for (j = 0; j < 16 && i + j < obj1.arrayGetLength(); ++j) {
-                obj2 = obj1.arrayGet(i + j);
+            for (j = 0; j < 16 && i + j < grayMapArray->getLength(); ++j) {
+                obj2 = grayMapArray->get(i + j);
                 writePSFmt(" {0:d}", obj2.getInt());
             }
         }
@@ -6843,9 +6854,10 @@ void PSOutputDev::opiBegin13(GfxState *state, const Dict &dict)
 
     obj1 = dict.lookup("ImageType");
     if (obj1.isArrayOfLength(2)) {
-        obj2 = obj1.arrayGet(0);
+        const Array *imageTypeArray = obj1.getArray();
+        obj2 = imageTypeArray->get(0);
         samples = obj2.getInt();
-        obj2 = obj1.arrayGet(1);
+        obj2 = imageTypeArray->get(1);
         bits = obj2.getInt();
         writePSFmt("%ALDImageType: {0:d} {1:d}\n", samples, bits);
     }
@@ -6857,21 +6869,22 @@ void PSOutputDev::opiBegin13(GfxState *state, const Dict &dict)
 
     obj1 = dict.lookup("Position");
     if (obj1.isArrayOfLength(8)) {
-        obj2 = obj1.arrayGet(0);
+        const Array *positionArray = obj1.getArray();
+        obj2 = positionArray->get(0);
         llx = obj2.getNum();
-        obj2 = obj1.arrayGet(1);
+        obj2 = positionArray->get(1);
         lly = obj2.getNum();
-        obj2 = obj1.arrayGet(2);
+        obj2 = positionArray->get(2);
         ulx = obj2.getNum();
-        obj2 = obj1.arrayGet(3);
+        obj2 = positionArray->get(3);
         uly = obj2.getNum();
-        obj2 = obj1.arrayGet(4);
+        obj2 = positionArray->get(4);
         urx = obj2.getNum();
-        obj2 = obj1.arrayGet(5);
+        obj2 = positionArray->get(5);
         ury = obj2.getNum();
-        obj2 = obj1.arrayGet(6);
+        obj2 = positionArray->get(6);
         lrx = obj2.getNum();
-        obj2 = obj1.arrayGet(7);
+        obj2 = positionArray->get(7);
         lry = obj2.getNum();
         opiTransform(state, llx, lly, &tllx, &tlly);
         opiTransform(state, ulx, uly, &tulx, &tuly);
@@ -6882,18 +6895,20 @@ void PSOutputDev::opiBegin13(GfxState *state, const Dict &dict)
 
     obj1 = dict.lookup("Resolution");
     if (obj1.isArrayOfLength(2)) {
-        obj2 = obj1.arrayGet(0);
+        const Array *resolutionArray = obj1.getArray();
+        obj2 = resolutionArray->get(0);
         horiz = obj2.getNum();
-        obj2 = obj1.arrayGet(1);
+        obj2 = resolutionArray->get(1);
         vert = obj2.getNum();
         writePSFmt("%ALDImageResoution: {0:.6g} {1:.6g}\n", horiz, vert);
     }
 
     obj1 = dict.lookup("Size");
     if (obj1.isArrayOfLength(2)) {
-        obj2 = obj1.arrayGet(0);
+        const Array *sizeArray = obj1.getArray();
+        obj2 = sizeArray->get(0);
         width = obj2.getInt();
-        obj2 = obj1.arrayGet(1);
+        obj2 = sizeArray->get(1);
         height = obj2.getInt();
         writePSFmt("%ALDImageDimensions: {0:d} {1:d}\n", width, height);
     }

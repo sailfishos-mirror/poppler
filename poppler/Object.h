@@ -412,10 +412,6 @@ public:
         return type == objInt ? std::get<int>(data) : std::get<long long>(data);
     }
 
-    // Array accessors.
-    int arrayGetLength() const;
-    Object arrayGet(int i, int recursion) const;
-
     // Dict accessors.
     int dictGetLength() const;
     void dictAdd(std::string_view key, Object &&val);

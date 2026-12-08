@@ -316,10 +316,11 @@ GfxFontType GfxFont::getFontType(XRef *xref, const Dict &fontDict, Ref *embID)
     Object obj2; // Do not move to inside the if
                  // we need it around so that fontDict2 remains valid
     if (obj1.isArray()) {
-        if (obj1.arrayGetLength() == 0) {
+        const Array *descendantFontsArray = obj1.getArray();
+        if (descendantFontsArray->getLength() == 0) {
             error(errSyntaxWarning, -1, "Empty DescendantFonts array in font");
         } else {
-            obj2 = obj1.arrayGet(0);
+            obj2 = descendantFontsArray->get(0);
             if (obj2.isDict()) {
                 if (!isType0) {
                     error(errSyntaxWarning, -1, "Non-CID font with DescendantFonts array");
@@ -584,8 +585,9 @@ void GfxFont::readFontDescriptor(const Dict &fontDict)
         // font FontBBox
         obj2 = obj1.dictLookup("FontBBox");
         if (obj2.isArray()) {
-            for (int i = 0; i < 4 && i < obj2.arrayGetLength(); ++i) {
-                Object obj3 = obj2.arrayGet(i);
+            const Array *fontBBoxArray = obj2.getArray();
+            for (int i = 0; i < 4 && i < fontBBoxArray->getLength(); ++i) {
+                Object obj3 = fontBBoxArray->get(i);
                 if (obj3.isNum()) {
                     fontBBox[i] = 0.001 * obj3.getNum();
                 }
@@ -924,8 +926,9 @@ static bool testForNumericNames(const Dict &fontDict, bool hex)
         return false;
     }
 
-    for (int i = 0; i < diff.arrayGetLength() && numeric; ++i) {
-        Object obj = diff.arrayGet(i);
+    const Array *differencesArray = diff.getArray();
+    for (int i = 0; i < differencesArray->getLength() && numeric; ++i) {
+        Object obj = differencesArray->get(i);
         if (obj.isInt()) {
             // All sequences must start between character codes 0 and 5.
             if (obj.getInt() > 5) {
@@ -1031,8 +1034,9 @@ Gfx8BitFont::Gfx8BitFont(XRef *xref, std::string_view tagA, Ref idA, std::option
     fontMat[1] = fontMat[2] = fontMat[4] = fontMat[5] = 0;
     obj1 = fontDict.lookup("FontMatrix");
     if (obj1.isArray()) {
-        for (int i = 0; i < 6 && i < obj1.arrayGetLength(); ++i) {
-            Object obj2 = obj1.arrayGet(i);
+        const Array *fontMatrixArray = obj1.getArray();
+        for (int i = 0; i < 6 && i < fontMatrixArray->getLength(); ++i) {
+            Object obj2 = fontMatrixArray->get(i);
             if (obj2.isNum()) {
                 fontMat[i] = obj2.getNum();
             }
@@ -1043,8 +1047,9 @@ Gfx8BitFont::Gfx8BitFont(XRef *xref, std::string_view tagA, Ref idA, std::option
     if (type == fontType3) {
         obj1 = fontDict.lookup("FontBBox");
         if (obj1.isArray()) {
-            for (int i = 0; i < 4 && i < obj1.arrayGetLength(); ++i) {
-                Object obj2 = obj1.arrayGet(i);
+            const Array *fontBBoxArray = obj1.getArray();
+            for (int i = 0; i < 4 && i < fontBBoxArray->getLength(); ++i) {
+                Object obj2 = fontBBoxArray->get(i);
                 if (obj2.isNum()) {
                     fontBBox[i] = obj2.getNum();
                 }
@@ -1202,8 +1207,9 @@ Gfx8BitFont::Gfx8BitFont(XRef *xref, std::string_view tagA, Ref idA, std::option
             encodingName = "Custom";
             hasEncoding = true;
             int code = 0;
-            for (int i = 0; i < obj2.arrayGetLength(); ++i) {
-                Object obj3 = obj2.arrayGet(i);
+            const Array *differencesArray = obj2.getArray();
+            for (int i = 0; i < differencesArray->getLength(); ++i) {
+                Object obj3 = differencesArray->get(i);
                 if (obj3.isInt()) {
                     code = obj3.getInt();
                 } else if (obj3.isName()) {
@@ -1321,13 +1327,14 @@ Gfx8BitFont::Gfx8BitFont(XRef *xref, std::string_view tagA, Ref idA, std::option
     const double mul = (type == fontType3) ? fontMat[0] : 0.001;
     obj1 = fontDict.lookup("Widths");
     if (obj1.isArray()) {
+        const Array *widthsArray = obj1.getArray();
         flags |= fontFixedWidth;
-        if (obj1.arrayGetLength() < lastChar - firstChar + 1) {
-            lastChar = firstChar + obj1.arrayGetLength() - 1;
+        if (widthsArray->getLength() < lastChar - firstChar + 1) {
+            lastChar = firstChar + widthsArray->getLength() - 1;
         }
         double firstNonZeroWidth = 0;
         for (int code = firstChar; code <= lastChar; ++code) {
-            Object obj2 = obj1.arrayGet(code - firstChar);
+            Object obj2 = widthsArray->get(code - firstChar);
             if (obj2.isNum()) {
                 widths[code] = obj2.getNum() * mul;
 
@@ -1717,7 +1724,7 @@ GfxCIDFont::GfxCIDFont(std::string_view tagA, Ref idA, std::optional<std::string
         error(errSyntaxError, -1, "Missing or empty DescendantFonts entry in Type 0 font");
         return;
     }
-    desFontDictObj = obj1.arrayGet(0);
+    desFontDictObj = obj1.getArray()->get(0);
     if (!desFontDictObj.isDict()) {
         error(errSyntaxError, -1, "Bad descendant font in Type 0 font");
         return;
@@ -1828,12 +1835,13 @@ GfxCIDFont::GfxCIDFont(std::string_view tagA, Ref idA, std::optional<std::string
     // char width exceptions
     obj1 = desFontDict->lookup("W");
     if (obj1.isArray()) {
+        const Array *widthsArray = obj1.getArray();
         int i = 0;
-        while (i + 1 < obj1.arrayGetLength()) {
-            obj2 = obj1.arrayGet(i);
-            obj3 = obj1.arrayGet(i + 1);
-            if (obj2.isInt() && obj3.isInt() && i + 2 < obj1.arrayGetLength()) {
-                obj4 = obj1.arrayGet(i + 2);
+        while (i + 1 < widthsArray->getLength()) {
+            obj2 = widthsArray->get(i);
+            obj3 = widthsArray->get(i + 1);
+            if (obj2.isInt() && obj3.isInt() && i + 2 < widthsArray->getLength()) {
+                obj4 = widthsArray->get(i + 2);
                 if (obj4.isNum()) {
                     GfxFontCIDWidthExcep excep { .first = static_cast<CID>(obj2.getInt()), .last = static_cast<CID>(obj3.getInt()), .width = obj4.getNum() * 0.001 };
                     widths.exceps.push_back(excep);
@@ -1843,9 +1851,10 @@ GfxCIDFont::GfxCIDFont(std::string_view tagA, Ref idA, std::optional<std::string
                 i += 3;
             } else if (obj2.isInt() && obj3.isArray()) {
                 int j = obj2.getInt();
-                if (j < INT_MAX - obj3.arrayGetLength()) [[likely]] {
-                    for (int k = 0; k < obj3.arrayGetLength(); ++k) {
-                        obj4 = obj3.arrayGet(k);
+                const Array *widthValuesArray = obj3.getArray();
+                if (j < INT_MAX - widthValuesArray->getLength()) [[likely]] {
+                    for (int k = 0; k < widthValuesArray->getLength(); ++k) {
+                        obj4 = widthValuesArray->get(k);
                         if (obj4.isNum()) {
                             GfxFontCIDWidthExcep excep { .first = static_cast<CID>(j), .last = static_cast<CID>(j), .width = obj4.getNum() * 0.001 };
                             widths.exceps.push_back(excep);
@@ -1867,11 +1876,12 @@ GfxCIDFont::GfxCIDFont(std::string_view tagA, Ref idA, std::optional<std::string
     // default metrics for vertical font
     obj1 = desFontDict->lookup("DW2");
     if (obj1.isArrayOfLength(2)) {
-        obj2 = obj1.arrayGet(0);
+        const Array *defaultMetricsArray = obj1.getArray();
+        obj2 = defaultMetricsArray->get(0);
         if (obj2.isNum()) {
             widths.defVY = obj2.getNum() * 0.001;
         }
-        obj2 = obj1.arrayGet(1);
+        obj2 = defaultMetricsArray->get(1);
         if (obj2.isNum()) {
             widths.defHeight = obj2.getNum() * 0.001;
         }
@@ -1880,12 +1890,13 @@ GfxCIDFont::GfxCIDFont(std::string_view tagA, Ref idA, std::optional<std::string
     // char metric exceptions for vertical font
     obj1 = desFontDict->lookup("W2");
     if (obj1.isArray()) {
+        const Array *metricsArray = obj1.getArray();
         int i = 0;
-        while (i + 1 < obj1.arrayGetLength()) {
-            obj2 = obj1.arrayGet(i);
-            obj3 = obj1.arrayGet(i + 1);
-            if (obj2.isInt() && obj3.isInt() && i + 4 < obj1.arrayGetLength()) {
-                if ((obj4 = obj1.arrayGet(i + 2), obj4.isNum()) && (obj5 = obj1.arrayGet(i + 3), obj5.isNum()) && (obj6 = obj1.arrayGet(i + 4), obj6.isNum())) {
+        while (i + 1 < metricsArray->getLength()) {
+            obj2 = metricsArray->get(i);
+            obj3 = metricsArray->get(i + 1);
+            if (obj2.isInt() && obj3.isInt() && i + 4 < metricsArray->getLength()) {
+                if ((obj4 = metricsArray->get(i + 2), obj4.isNum()) && (obj5 = metricsArray->get(i + 3), obj5.isNum()) && (obj6 = metricsArray->get(i + 4), obj6.isNum())) {
                     GfxFontCIDWidthExcepV excepV { .first = static_cast<CID>(obj2.getInt()), .last = static_cast<CID>(obj3.getInt()), .height = obj4.getNum() * 0.001, .vx = obj5.getNum() * 0.001, .vy = obj6.getNum() * 0.001 };
                     widths.excepsV.push_back(excepV);
                 } else {
@@ -1894,8 +1905,9 @@ GfxCIDFont::GfxCIDFont(std::string_view tagA, Ref idA, std::optional<std::string
                 i += 5;
             } else if (obj2.isInt() && obj3.isArray()) {
                 int j = obj2.getInt();
-                for (int k = 0; k < obj3.arrayGetLength(); k += 3) {
-                    if ((obj4 = obj3.arrayGet(k), obj4.isNum()) && (obj5 = obj3.arrayGet(k + 1), obj5.isNum()) && (obj6 = obj3.arrayGet(k + 2), obj6.isNum())) {
+                const Array *metricValuesArray = obj3.getArray();
+                for (int k = 0; k < metricValuesArray->getLength(); k += 3) {
+                    if ((obj4 = metricValuesArray->get(k), obj4.isNum()) && (obj5 = metricValuesArray->get(k + 1), obj5.isNum()) && (obj6 = metricValuesArray->get(k + 2), obj6.isNum())) {
                         GfxFontCIDWidthExcepV excepV { .first = static_cast<CID>(j), .last = static_cast<CID>(j), .height = obj4.getNum() * 0.001, .vx = obj5.getNum() * 0.001, .vy = obj6.getNum() * 0.001 };
                         widths.excepsV.push_back(excepV);
                         if (j == std::numeric_limits<int>::max()) {

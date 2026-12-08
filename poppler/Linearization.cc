@@ -65,7 +65,7 @@ unsigned int Linearization::getHintsOffset() const
     int hintsOffset;
 
     Object obj1, obj2;
-    if (linDict.isDict() && (obj1 = linDict.dictLookup("H"), obj1.isArrayOfLengthAtLeast(2)) && (obj2 = obj1.arrayGet(0), obj2.isInt()) && obj2.getInt() > 0) {
+    if (linDict.isDict() && (obj1 = linDict.dictLookup("H"), obj1.isArrayOfLengthAtLeast(2)) && (obj2 = obj1.getArray()->get(0), obj2.isInt()) && obj2.getInt() > 0) {
         hintsOffset = obj2.getInt();
     } else {
         error(errSyntaxWarning, -1, "Hints table offset in linearization table is invalid");
@@ -80,7 +80,7 @@ unsigned int Linearization::getHintsLength() const
     int hintsLength;
 
     Object obj1, obj2;
-    if (linDict.isDict() && (obj1 = linDict.dictLookup("H"), obj1.isArrayOfLengthAtLeast(2)) && (obj2 = obj1.arrayGet(1), obj2.isInt()) && obj2.getInt() > 0) {
+    if (linDict.isDict() && (obj1 = linDict.dictLookup("H"), obj1.isArrayOfLengthAtLeast(2)) && (obj2 = obj1.getArray()->get(1), obj2.isInt()) && obj2.getInt() > 0) {
         hintsLength = obj2.getInt();
     } else {
         error(errSyntaxWarning, -1, "Hints table length in linearization table is invalid");
@@ -96,7 +96,7 @@ unsigned int Linearization::getHintsOffset2() const
 
     Object obj1;
     if (linDict.isDict() && (obj1 = linDict.dictLookup("H"), obj1.isArrayOfLengthAtLeast(4))) {
-        Object obj2 = obj1.arrayGet(2);
+        Object obj2 = obj1.getArray()->get(2);
         if (obj2.isInt() && obj2.getInt() > 0) {
             hintsOffset2 = obj2.getInt();
         } else {
@@ -114,7 +114,7 @@ unsigned int Linearization::getHintsLength2() const
 
     Object obj1;
     if (linDict.isDict() && (obj1 = linDict.dictLookup("H"), obj1.isArrayOfLengthAtLeast(4))) {
-        Object obj2 = obj1.arrayGet(3);
+        Object obj2 = obj1.getArray()->get(3);
         if (obj2.isInt() && obj2.getInt() > 0) {
             hintsLength2 = obj2.getInt();
         } else {

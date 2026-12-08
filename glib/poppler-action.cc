@@ -455,11 +455,12 @@ static AnnotMovie *find_annot_movie_for_action(PopplerDocument *document, const 
 
             Object annots = p->getAnnotsObject();
             if (annots.isArray()) {
+                const Array *annotsArray = annots.getArray();
                 int j;
                 bool found = false;
 
-                for (j = 0; j < annots.arrayGetLength() && !found; ++j) {
-                    annotObj = annots.arrayGet(j);
+                for (j = 0; j < annotsArray->getLength() && !found; ++j) {
+                    annotObj = annotsArray->get(j);
                     if (annotObj.isDict()) {
                         Object obj1 = annotObj.dictLookup("Subtype");
                         if (!obj1.isName("Movie")) {

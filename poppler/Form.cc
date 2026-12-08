@@ -999,10 +999,11 @@ FormField::FormField(PDFDoc *docA, Object &&aobj, const Ref aref, FormField *par
     // childs
     Object obj1 = dict->lookup("Kids");
     if (obj1.isArray()) {
+        const Array *kidsArray = obj1.getArray();
         // Load children
-        for (int i = 0; i < obj1.arrayGetLength(); i++) {
+        for (int i = 0; i < kidsArray->getLength(); i++) {
             Ref childRef;
-            Object childObj = obj1.getArray()->get(i, &childRef);
+            Object childObj = kidsArray->get(i, &childRef);
             if (childRef == Ref::INVALID()) {
                 error(errSyntaxError, -1, "Invalid form field renference");
                 continue;
@@ -1875,26 +1876,28 @@ FormFieldChoice::FormFieldChoice(PDFDoc *docA, Object &&aobj, const Ref refA, Fo
 
     obj1 = Form::fieldLookup(dict, "Opt");
     if (obj1.isArray()) {
-        numChoices = obj1.arrayGetLength();
+        const Array *optionsArray = obj1.getArray();
+        numChoices = optionsArray->getLength();
         choices.resize(numChoices);
 
         for (int i = 0; i < numChoices; i++) {
-            Object obj2 = obj1.arrayGet(i);
+            Object obj2 = optionsArray->get(i);
             if (obj2.isString()) {
                 choices[i].optionName = obj2.takeString();
             } else if (obj2.isArray()) { // [Export_value, Displayed_text]
-                if (obj2.arrayGetLength() < 2) {
+                const Array *optionArray = obj2.getArray();
+                if (optionArray->getLength() < 2) {
                     error(errSyntaxError, -1, "FormWidgetChoice:: invalid Opt entry -- array's length < 2");
                     continue;
                 }
-                Object obj3 = obj2.arrayGet(0);
+                Object obj3 = optionArray->get(0);
                 if (obj3.isString()) {
                     choices[i].exportVal = obj3.takeString();
                 } else {
                     error(errSyntaxError, -1, "FormWidgetChoice:: invalid Opt entry -- exported value not a string");
                 }
 
-                obj3 = obj2.arrayGet(1);
+                obj3 = optionArray->get(1);
                 if (obj3.isString()) {
                     choices[i].optionName = obj3.takeString();
                 } else {
@@ -1913,8 +1916,9 @@ FormFieldChoice::FormFieldChoice(PDFDoc *docA, Object &&aobj, const Ref refA, Fo
     // do the opposite. We do the same.
     obj1 = Form::fieldLookup(dict, "I");
     if (obj1.isArray()) {
-        for (int i = 0; i < obj1.arrayGetLength(); i++) {
-            Object obj2 = obj1.arrayGet(i);
+        const Array *indicesArray = obj1.getArray();
+        for (int i = 0; i < indicesArray->getLength(); i++) {
+            Object obj2 = indicesArray->get(i);
             if (obj2.isInt() && obj2.getInt() >= 0 && obj2.getInt() < numChoices) {
                 choices[obj2.getInt()].selected = true;
             }
@@ -1972,9 +1976,10 @@ void FormFieldChoice::fillChoices(FillValueType fillType)
             }
         } else if (obj1.isArray()) {
             const size_t numChoices = choices.size();
+            const Array *valuesArray = obj1.getArray();
             for (size_t i = 0; i < numChoices; i++) {
-                for (int j = 0; j < obj1.arrayGetLength(); j++) {
-                    const Object obj2 = obj1.arrayGet(j);
+                for (int j = 0; j < valuesArray->getLength(); j++) {
+                    const Object obj2 = valuesArray->get(j);
                     if (!obj2.isString()) {
                         error(errSyntaxError, -1, "FormWidgetChoice:: {0:s} array contains a non string object", key);
                         continue;
@@ -2395,7 +2400,8 @@ SignatureInfo *FormFieldSignature::validateSignatureAsync(bool doVerifyCert, boo
         return signature_info;
     }
 
-    int arrayLen = byte_range.arrayGetLength();
+    const Array *byteRangeArray = byte_range.getArray();
+    int arrayLen = byteRangeArray->getLength();
     if (arrayLen < 2) {
         error(errSyntaxError, 0, "Too few elements in ByteRange array");
         if (doneCallback) {
@@ -2423,8 +2429,8 @@ SignatureInfo *FormFieldSignature::validateSignatureAsync(bool doVerifyCert, boo
 
     Goffset fileLength = doc->getBaseStream()->getLength();
     for (int i = 0; i < arrayLen / 2; i++) {
-        Object offsetObj = byte_range.arrayGet(i * 2);
-        Object lenObj = byte_range.arrayGet(i * 2 + 1);
+        Object offsetObj = byteRangeArray->get(i * 2);
+        Object lenObj = byteRangeArray->get(i * 2 + 1);
 
         if (!offsetObj.isIntOrInt64() || !lenObj.isIntOrInt64()) {
             error(errSyntaxError, 0, "Illegal values in ByteRange array");
@@ -2493,10 +2499,11 @@ std::vector<Goffset> FormFieldSignature::getSignedRangeBounds() const
 {
     std::vector<Goffset> range_vec;
     if (byte_range.isArray()) {
-        if (byte_range.arrayGetLength() == 4) {
+        const Array *byteRangeArray = byte_range.getArray();
+        if (byteRangeArray->getLength() == 4) {
             for (int i = 0; i < 2; ++i) {
-                const Object offsetObj(byte_range.arrayGet(2 * i));
-                const Object lenObj(byte_range.arrayGet(2 * i + 1));
+                const Object offsetObj(byteRangeArray->get(2 * i));
+                const Object lenObj(byteRangeArray->get(2 * i + 1));
                 if (offsetObj.isIntOrInt64() && lenObj.isIntOrInt64()) {
                     const Goffset offset = offsetObj.getIntOrInt64();
                     const Goffset len = lenObj.getIntOrInt64();

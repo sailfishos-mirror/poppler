@@ -739,8 +739,9 @@ void NameTree::parse(const Object *tree, RefRecursionChecker &seen)
     // leaf node
     Object names = tree->dictLookup("Names");
     if (names.isArray()) {
-        for (int i = 0; i < names.arrayGetLength(); i += 2) {
-            auto entry = std::make_unique<Entry>(*names.getArray(), i);
+        const Array *namesArray = names.getArray();
+        for (int i = 0; i < namesArray->getLength(); i += 2) {
+            auto entry = std::make_unique<Entry>(*namesArray, i);
             entries.push_back(std::move(entry));
         }
     }
@@ -1305,7 +1306,7 @@ GfxLCMSProfilePtr Catalog::getDisplayProfile()
     if (catDict.isDict()) {
         Object outputIntents = catDict.dictLookup("OutputIntents");
         if (outputIntents.isArrayOfLength(1)) {
-            Object firstElement = outputIntents.arrayGet(0);
+            Object firstElement = outputIntents.getArray()->get(0);
             if (firstElement.isDict()) {
                 Object profile = firstElement.dictLookup("DestOutputProfile");
                 if (profile.isStream()) {

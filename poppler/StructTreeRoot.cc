@@ -59,10 +59,10 @@ void StructTreeRoot::parse(const Dict &root)
     const bool marked = doc->getCatalog()->getMarkInfo() & Catalog::markInfoMarked;
     Object kids = root.lookup("K");
     if (kids.isArray()) {
-        if (marked && kids.arrayGetLength() > 1) {
+        const Array *kidsArray = kids.getArray();
+        if (marked && kidsArray->getLength() > 1) {
             error(errSyntaxWarning, -1, "K in StructTreeRoot has more than one children in a tagged PDF");
         }
-        Array *kidsArray = kids.getArray();
         for (int i = 0; i < kidsArray->getLength(); i++) {
             const Object &ref = kidsArray->getNF(i);
             if (ref.isRef()) {
@@ -111,9 +111,10 @@ void StructTreeRoot::parseNumberTreeNode(const Dict &node, RefRecursionChecker &
 {
     Object kids = node.lookup("Kids");
     if (kids.isArray()) {
-        for (int i = 0; i < kids.arrayGetLength(); i++) {
+        const Array *kidsArray = kids.getArray();
+        for (int i = 0; i < kidsArray->getLength(); i++) {
             Ref ref;
-            const Object obj = kids.getArray()->get(i, &ref);
+            const Object obj = kidsArray->get(i, &ref);
             if (!usedParents.insert(ref)) {
                 return;
             }

@@ -2044,6 +2044,70 @@ struct ScopeGuard
     ScopeGuard &operator=(const ScopeGuard &) = delete;
 };
 
+// Whitespace allowed around eexec (Type 1 spec 7.2); NUL and FF can start the ciphertext.
+static bool isEexecSpace(int c)
+{
+    return c == ' ' || c == '\t' || c == '\r' || c == '\n';
+}
+
+static constexpr std::string_view currentfileEexec = "currentfile eexec";
+
+// Whether a Type 1 font's cleartext, less trailing whitespace, ends with "currentfile eexec".
+static bool type1TextEndsWithEexec(std::string_view text)
+{
+    while (!text.empty() && isEexecSpace(text.back())) {
+        text.remove_suffix(1);
+    }
+    return text.ends_with(currentfileEexec);
+}
+
+// Position of the first "currentfile eexec" that isn't in a comment, or npos.
+static size_t type1FindEexec(std::string_view font)
+{
+    for (size_t pos = font.find(currentfileEexec); pos != std::string_view::npos; pos = font.find(currentfileEexec, pos + 1)) {
+        const size_t lineEnd = font.find_last_of("\r\n", pos);
+        const size_t lineStart = lineEnd == std::string_view::npos ? 0 : lineEnd + 1;
+        if (!font.substr(lineStart, pos - lineStart).contains('%')) {
+            return pos;
+        }
+    }
+    return std::string_view::npos;
+}
+
+// Length of the encrypted part starting at binStart: Length2 if the zeros trailer starts right
+// there, else up to the trailer, else to the end. Sets hasTrailer.
+static long type1EncryptedLength(std::string_view font, size_t binStart, long length2, bool *hasTrailer)
+{
+    *hasTrailer = true;
+    if (length2 > 0 && static_cast<size_t>(length2) <= font.size() - binStart && font[binStart + length2 - 1] != '0') {
+        size_t pos = binStart + length2;
+        while (pos < font.size() && isEexecSpace(font[pos])) {
+            ++pos;
+        }
+        if (font.substr(pos, 4) == "0000") {
+            return length2;
+        }
+    }
+    // the trailer starts at the first whitespace in the run of zeros and whitespace before cleartomark
+    size_t pos = font.rfind("cleartomark");
+    size_t trailerStart = std::string_view::npos;
+    while (pos != std::string_view::npos && pos > binStart && (font[pos - 1] == '0' || isEexecSpace(font[pos - 1]))) {
+        --pos;
+        if (isEexecSpace(font[pos])) {
+            trailerStart = pos;
+        }
+    }
+    if (trailerStart != std::string_view::npos) {
+        // the first line of zeros may follow the encrypted part without a newline
+        if (trailerStart - binStart > 64 && font.substr(trailerStart - 64, 64).find_first_not_of('0') == std::string_view::npos) {
+            trailerStart -= 64;
+        }
+        return static_cast<long>(trailerStart - binStart);
+    }
+    *hasTrailer = false;
+    return static_cast<long>(font.size() - binStart);
+}
+
 void PSOutputDev::setupEmbeddedType1Font(const Ref *id, const std::string &psName)
 {
     static const char hexChar[17] = "0123456789abcdef";
@@ -2098,7 +2162,8 @@ void PSOutputDev::setupEmbeddedType1Font(const Ref *id, const std::string &psNam
     embFontList.append(psName);
     embFontList.append("\n");
 
-    if (stream->getChar() == 0x80 && stream->getChar() == 1) {
+    const bool pfb = stream->getChar() == 0x80 && stream->getChar() == 1;
+    if (pfb) {
         // PFB format
         length1 = stream->getChar() | (stream->getChar() << 8) | (stream->getChar() << 16) | (stream->getChar() << 24);
     } else {
@@ -2108,8 +2173,35 @@ void PSOutputDev::setupEmbeddedType1Font(const Ref *id, const std::string &psNam
         }
     }
     // copy ASCII portion of font
+    std::string text;
     for (i = 0; i < length1 && (c = stream->getChar()) != EOF; ++i) {
-        writePSChar(c);
+        text.push_back(static_cast<char>(c));
+    }
+    if (!pfb && !type1TextEndsWithEexec(text)) {
+        // Length1 is wrong: find the end of the cleartext, and of the encrypted part, ourselves
+        const std::vector<unsigned char> buf = stream->toUnsignedChars();
+        const std::string_view font(reinterpret_cast<const char *>(buf.data()), buf.size());
+        if (const size_t pos = type1FindEexec(font); pos != std::string_view::npos) {
+            size_t binStart = pos + currentfileEexec.size();
+            while (binStart < font.size() && isEexecSpace(font[binStart])) {
+                ++binStart;
+            }
+            error(errSyntaxWarning, -1, "Embedded Type 1 font has Length1 {0:d}, but its cleartext ends at {1:d}", static_cast<int>(length1), static_cast<int>(binStart));
+            bool hasTrailer;
+            length2 = type1EncryptedLength(font, binStart, length2, &hasTrailer);
+            if (!hasTrailer) {
+                length3 = 0;
+            }
+            text.assign(font.substr(0, binStart));
+        }
+        if (!stream->rewind()) {
+            error(errSyntaxError, -1, "Failed rewind stream");
+            return;
+        }
+        for (size_t n = 0; n < text.size() && stream->getChar() != EOF; ++n) { }
+    }
+    for (const char ch : text) {
+        writePSChar(ch);
     }
 
     // figure out if encrypted portion is binary or ASCII

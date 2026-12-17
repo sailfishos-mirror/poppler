@@ -928,19 +928,7 @@ NSSSignatureCreation::~NSSSignatureCreation()
 NSSSignatureVerification::~NSSSignatureVerification()
 {
     if (CMSMessage) {
-        // in the CMS_SignedDataCreate, we malloc some memory
-        // inside the CMSSignedData structure
-        // which is otherwise destructed by NSS_CMSMessage_Destroy
-        // but given we did the malloc ourselves
-        // we also need to free it ourselves.
-        // After we free the surrounding memory but we need
-        // a handle to it before.
-        CERTCertificate **toFree = nullptr;
-        if (CMSSignedData) {
-            toFree = CMSSignedData->tempCerts;
-        }
         NSS_CMSMessage_Destroy(CMSMessage);
-        free(static_cast<void *>(toFree));
     }
 }
 
@@ -975,20 +963,32 @@ static NSSCMSSignedData *CMS_SignedDataCreate(NSSCMSMessage *cms_msg)
         return nullptr;
     }
 
+    // Pre-populating signedData->tempCerts before calling CERT_PKIXVerifyCert / NSS_CMSSignedData_VerifySignerInfo.
     if (signedData->rawCerts) {
         size_t i;
         for (i = 0; signedData->rawCerts[i]; ++i) { } // just count the length of the certificate chain
 
-        // tempCerts field needs to be filled for complete memory release by NSSCMSSignedData_Destroy
-        signedData->tempCerts = static_cast<CERTCertificate **>(gmallocn(i + 1, sizeof(CERTCertificate *)));
-        memset(static_cast<void *>(signedData->tempCerts), 0, (i + 1) * sizeof(CERTCertificate *));
-        // store the addresses of these temporary certificates for future release
+        signedData->tempCerts = PORT_ArenaZNewArray(cms_msg->poolp, CERTCertificate *, i + 1);
+        if (!signedData->tempCerts) {
+            error(errInternal, 0, "Error in PORT_ArenaZNewArray()");
+            return nullptr;
+        }
+
+        CERTCertDBHandle *handle = CERT_GetDefaultCertDB();
+        size_t outIdx = 0;
         for (i = 0; signedData->rawCerts[i]; ++i) {
             // setting copyDER to true forces NSS to make its own copy of the DER,
             // allowing us to free our copy without worrying about whether NSS
             // is still using it.
-            signedData->tempCerts[i] = CERT_NewTempCertificate(CERT_GetDefaultCertDB(), signedData->rawCerts[i], nullptr, 0, /* copyDer */ PR_TRUE);
+            CERTCertificate *cert = CERT_NewTempCertificate(handle, signedData->rawCerts[i],
+                                                            /* nickname */ nullptr,
+                                                            /* isPerm   */ PR_FALSE,
+                                                            /* copyDer  */ PR_TRUE);
+            if (cert) {
+                signedData->tempCerts[outIdx++] = cert;
+            }
         }
+
         return signedData;
     }
     return nullptr;

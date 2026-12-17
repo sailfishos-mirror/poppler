@@ -75,6 +75,11 @@ void setDebugErrorFunction(PopplerDebugFunc function, const QVariant &closure)
     Debug::debugClosure = closure;
 }
 
+bool setDataDir(const QString &dataDir)
+{
+    return GlobalParamsIniter::setCustomDataDir(dataDir.toStdString());
+}
+
 void qt5ErrorFunction(ErrorCategory /*category*/, Goffset pos, const char *msg)
 {
     QString emsg;

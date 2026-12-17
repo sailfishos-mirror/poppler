@@ -113,6 +113,23 @@ using PopplerDebugFunc = void (*)(const QString & /*message*/, const QVariant & 
 POPPLER_QT6_EXPORT void setDebugErrorFunction(PopplerDebugFunc debugFunction, const QVariant &closure);
 
 /**
+    Set a custom directory containing Poppler encoding data.
+
+    Call this before creating any documents or otherwise initializing Poppler
+    global parameters. If the global parameters are already in use, the
+    directory is not changed.
+
+    An empty path restores the default data directory for subsequent
+    initialization. The directory is not checked for existence.
+
+    \param dataDir the directory containing cMap, cidToUnicode and other encoding data
+    \return true if the directory was set, false if global parameters are in use
+
+    \since 27.01
+*/
+POPPLER_QT6_EXPORT bool setDataDir(const QString &dataDir);
+
+/**
     Describes the physical location of text on a document page
 
     This very simple class describes the physical location of text

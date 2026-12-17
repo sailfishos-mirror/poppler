@@ -4373,9 +4373,7 @@ void Gfx::doImage(Object *ref, Stream *str, bool inlineImg)
                 return;
             }
             const int n = height * ((width + 7) / 8);
-            for (int i = 0; i < n; ++i) {
-                str->getChar();
-            }
+            (void)str->discardChars(n);
             str->close();
 
             // draw it
@@ -4707,9 +4705,7 @@ void Gfx::doImage(Object *ref, Stream *str, bool inlineImg)
                 return;
             }
             const int n = static_cast<int>(byteCount);
-            for (int i = 0; i < n; ++i) {
-                str->getChar();
-            }
+            (void)str->discardChars(n);
             str->close();
 
             // draw it

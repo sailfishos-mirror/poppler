@@ -4742,6 +4742,11 @@ std::unique_ptr<GfxGouraudTriangleShading> GfxGouraudTriangleShading::parse(GfxR
     delete bitBuf;
     if (typeA == 5 && nVerticesA > 0 && vertsPerRow > 0) {
         nRows = nVerticesA / vertsPerRow;
+        if (nRows < 1) [[unlikely]] {
+            error(errSyntaxWarning, -1, "GfxGouraudTriangleShading::parse: VerticesPerRow exceeds number of vertices");
+            gfree(verticesA);
+            return nullptr;
+        }
         nTrianglesA = (nRows - 1) * 2 * (vertsPerRow - 1);
         trianglesA = static_cast<int (*)[3]>(gmallocn_checkoverflow(nTrianglesA * 3, sizeof(int)));
         if (!trianglesA) [[unlikely]] {

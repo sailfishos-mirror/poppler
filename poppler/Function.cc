@@ -367,7 +367,10 @@ SampledFunction::SampledFunction(Object *funcObj, Dict *dict) : cacheOut {}
     //----- samples
     nSamples = n;
     for (i = 0; i < m; ++i) {
-        nSamples *= sampleSize[i];
+        if (checkedMultiply(nSamples, sampleSize[i], &nSamples)) [[unlikely]] {
+            error(errSyntaxError, -1, "Function has invalid number of samples");
+            return;
+        }
     }
     samples = static_cast<double *>(gmallocn_checkoverflow(nSamples, sizeof(double)));
     if (!samples) {

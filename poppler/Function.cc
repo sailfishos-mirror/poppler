@@ -39,6 +39,7 @@
 #include <cstring>
 #include <cctype>
 #include <cmath>
+#include <limits>
 #include <numbers>
 #include "goo/gmem.h"
 #include "goo/gstrtod.h"
@@ -1473,7 +1474,13 @@ void PostScriptFunction::exec(PSStack *stack, int codePtr) const
                 break;
             case psOpCvi:
                 if (!stack->topIsInt()) {
-                    stack->pushInt(static_cast<int>(stack->popNum()));
+                    const double value = std::trunc(stack->popNum());
+                    if (std::isnan(value) || value < std::numeric_limits<int>::min() || value > std::numeric_limits<int>::max()) [[unlikely]] {
+                        error(errSyntaxError, -1, "PostScriptFunction::exec: cvi value out of integer range");
+                        stack->pushInt(0);
+                    } else {
+                        stack->pushInt(static_cast<int>(value));
+                    }
                 }
                 break;
             case psOpCvr:

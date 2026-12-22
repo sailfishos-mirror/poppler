@@ -4111,7 +4111,7 @@ std::unique_ptr<GfxRadialShading> GfxRadialShading::parse(GfxResources *res, Dic
     obj1 = dict->lookup("Function");
     if (const Array *functionsArray = obj1.getIfArray()) {
         const int nFuncsA = functionsArray->getLength();
-        if (nFuncsA > gfxColorMaxComps) {
+        if (nFuncsA > gfxColorMaxComps || nFuncsA == 0) {
             error(errSyntaxWarning, -1, "Invalid Function array in shading dictionary");
             return {};
         }

@@ -6,7 +6,7 @@
 // Hugo Mercier <hmercier31[at]gmail.com> (c) 2008
 // Pino Toscano <pino@kde.org> (c) 2008
 // Carlos Garcia Campos <carlosgc@gnome.org> (c) 2010
-// Albert Astals Cid <aacid@kde.org> (c) 2010, 2017-2019, 2022, 2024
+// Albert Astals Cid <aacid@kde.org> (c) 2010, 2017-2019, 2022, 2024, 2026
 // Evgeny Stambulchik <fnevgeny@gmail.com> (c) 2019
 // g10 Code GmbH, Author: Sune Stolborg Vuorela <sune@vuorela.dk> (c) 2025, 2026
 // Stefan Brüns <stefan.bruens@rwth-aachen.de> (c) 2026

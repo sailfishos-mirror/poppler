@@ -5,6 +5,8 @@
  * Copyright (C) 2025 Nelson Benítez León <nbenitezl@gmail.com>
  * Copyright (C) 2025, 2026 Albert Astals Cid <aacid@kde.org>
  * Copyright (C) 2026 Daeho Ro <email@daeho.ro>
+ * Copyright (C) 2026 Jan-Joost Spanjers <oss@hiberis.nl>
+ * Copyright (C) 2026 Germán Poo-Caamaño <gpoo@gnome.org>
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

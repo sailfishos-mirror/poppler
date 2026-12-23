@@ -44,6 +44,7 @@
 #include <numbers>
 #include "goo/gmem.h"
 #include "goo/gstrtod.h"
+#include "goo/ScopeGuard.h"
 #include "Object.h"
 #include "Dict.h"
 #include "Stream.h"
@@ -1115,30 +1116,31 @@ PostScriptFunction::PostScriptFunction(Object *funcObj, Dict *dict)
 
     //----- initialize the generic stuff
     if (!init(dict)) {
-        goto err1;
+        return;
     }
     if (!hasRange) {
         error(errSyntaxError, -1, "Type 4 function is missing range");
-        goto err1;
+        return;
     }
 
     //----- get the stream
     if (!funcObj->isStream()) {
         error(errSyntaxError, -1, "Type 4 function isn't a stream");
-        goto err1;
+        return;
     }
     str = funcObj->getStream();
     if (!str->rewind()) {
         error(errSyntaxError, -1, "Stream rewind error");
-        goto err1;
+        return;
     }
+    const ScopeGuard streamCloser { [str] { str->close(); } };
 
     //----- parse the function
     if (Object length = dict->lookup("Length"); length.isInt()) {
         const int lengthValue = length.getInt();
         if (lengthValue < 0) {
             error(errSyntaxError, -1, "Invalid Type 4 function Length: {0:d}", lengthValue);
-            goto err1;
+            return;
         }
         constexpr int maxReserve = 16 * 1024;
         const int reserveLength = std::min(lengthValue, maxReserve);
@@ -1147,13 +1149,12 @@ PostScriptFunction::PostScriptFunction(Object *funcObj, Dict *dict)
     }
     if (getToken(str) != "{") {
         error(errSyntaxError, -1, "Expected '{{' at start of PostScript function");
-        goto err1;
+        return;
     }
     codePtr = 0;
     if (!parseCode(str, &codePtr, recursionCounter)) {
-        goto err2;
+        return;
     }
-    str->close();
 
     //----- set up the cache
     for (i = 0; i < m; ++i) {
@@ -1163,11 +1164,6 @@ PostScriptFunction::PostScriptFunction(Object *funcObj, Dict *dict)
     transform(in, cacheOut.data());
 
     ok = true;
-
-err2:
-    str->close();
-err1:
-    return;
 }
 
 PostScriptFunction::PostScriptFunction(const PostScriptFunction *func, PrivateTag /*unused*/) : Function(func)

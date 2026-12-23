@@ -92,6 +92,7 @@
 #include "PDFDoc.h"
 #include "UTF.h"
 #include "goo/gmem.h"
+#include "goo/ScopeGuard.h"
 
 #if USE_CMS
 #    include <lcms2.h>
@@ -2033,18 +2034,6 @@ void PSOutputDev::setupFont(GfxFont *font, Dict *parentResDict)
     }
 }
 
-template<typename Function>
-struct ScopeGuard
-{
-    Function lambda;
-
-    explicit ScopeGuard(Function &&f) : lambda(std::move(f)) { }
-    ~ScopeGuard() { lambda(); }
-
-    ScopeGuard(const ScopeGuard &) = delete;
-    ScopeGuard &operator=(const ScopeGuard &) = delete;
-};
-
 // Whitespace allowed around eexec (Type 1 spec 7.2); NUL and FF can start the ciphertext.
 static bool isEexecSpace(int c)
 {
@@ -2135,7 +2124,6 @@ void PSOutputDev::setupEmbeddedType1Font(const Ref *id, const std::string &psNam
 
     Stream *stream = strObj.getStream();
 
-    // TODO C++26 replace with std::scope_exit
     const ScopeGuard closeStreamOnReturnOrEndGuard { [stream] { stream->close(); } };
 
     if (!(dict = stream->getDict())) {

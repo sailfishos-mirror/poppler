@@ -33,6 +33,7 @@
 
 #include <config.h>
 
+#include <algorithm>
 #include <climits>
 #include <cstdint>
 #include <cstdlib>
@@ -1139,8 +1140,10 @@ PostScriptFunction::PostScriptFunction(Object *funcObj, Dict *dict)
             error(errSyntaxError, -1, "Invalid Type 4 function Length: {0:d}", lengthValue);
             goto err1;
         }
-        codeString.reserve(lengthValue);
-        code.reserve(lengthValue / 2); // worst case estimate ignoring comments
+        constexpr int maxReserve = 16 * 1024;
+        const int reserveLength = std::min(lengthValue, maxReserve);
+        codeString.reserve(reserveLength);
+        code.reserve(reserveLength / 2); // worst case estimate ignoring comments
     }
     if (getToken(str) != "{") {
         error(errSyntaxError, -1, "Expected '{{' at start of PostScript function");

@@ -45,6 +45,7 @@ build:
     - apt-get install --yes --no-install-recommends fonts-droid-fallback
     - bash do-the-gnupg-2.4-dance.sh $PWD/build/gnupg/
     - git clone --branch ${CI_COMMIT_REF_NAME} --depth 1 ${TEST_DATA_URL} test-data || git clone --depth 1 ${UPSTREAM_TEST_DATA_URL} test-data
+    - sed -i '/if(CMAKE_C_COMPILER_ID MATCHES "Clang")/{N;N;s/^\([[:space:]]*\)if(CMAKE_C_COMPILER_ID MATCHES "Clang")\n[[:space:]]*\(set( CMAKE_C_FLAGS "\${CMAKE_C_FLAGS} \${XSAN_COMPILE_FLAGS}" )\)\n[[:space:]]*endif()/\1\2/;}' /usr/share/ECM/modules/ECMEnableSanitizers.cmake # remove when we have a fixed extra-cmake-modules
     - mkdir -p build && cd build
     - cmake -G Ninja -DTESTDATADIR=$PWD/../test-data -DCMAKE_PREFIX_PATH=$PWD/gnupg -DENABLE_UNSTABLE_API_ABI_HEADERS=ON -DVERIFY_PUBLIC_PRIVATE_HEADERS=true -DECM_ENABLE_SANITIZERS="address;undefined" ..
     - export ASAN_OPTIONS=verify_asan_link_order=0 # suppress errors from running non-ASAN binaries like g-ir-scanner during build

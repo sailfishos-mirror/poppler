@@ -18,7 +18,7 @@
 // Copyright (C) 2006 Kristian Høgsberg <krh@redhat.com>
 // Copyright (C) 2006 Krzysztof Kowalczyk <kkowalczyk@gmail.com>
 // Copyright (C) 2007 Jeff Muizelaar <jeff@infidigm.net>
-// Copyright (C) 2008-2011, 2016-2018, 2022, 2025 Albert Astals Cid <aacid@kde.org>
+// Copyright (C) 2008-2011, 2016-2018, 2022, 2025, 2026 Albert Astals Cid <aacid@kde.org>
 // Copyright (C) 2011 Kenji Uno <ku@digitaldolphins.jp>
 // Copyright (C) 2012, 2013 Fabio D'Urso <fabiodurso@hotmail.it>
 // Copyright (C) 2012, 2017 Adrian Johnson <ajohnson@redneon.com>
@@ -518,7 +518,11 @@ void formatInt(long long x, char *buf, int bufSize, bool zeroFill, int width, in
 
     i = bufSize;
     if ((neg = x < 0)) {
-        abs_x = -x;
+        if (x == std::numeric_limits<long long>::min()) {
+            abs_x = static_cast<unsigned long long>(std::numeric_limits<long long>::max()) + 1;
+        } else {
+            abs_x = -x;
+        }
     } else {
         abs_x = x;
     }

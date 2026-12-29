@@ -46,6 +46,8 @@ void TestForms::testCheckbox()
     chkFormFieldButton->setState(true);
     // now test if it was succesfully 'checked'
     QCOMPARE(chkFormFieldButton->state(), true);
+
+    qDeleteAll(forms);
 }
 
 void TestForms::testStandAloneWidgets()
@@ -75,6 +77,8 @@ void TestForms::testStandAloneWidgets()
         QVERIFY(field->uiName() == QStringLiteral("This is a tooltip!") || // clazy:exclude=qstring-allocations
                 field->uiName() == QStringLiteral("Sulfuric acid") || field->uiName() == QString::fromUtf8("little Gauß"));
     }
+
+    qDeleteAll(forms);
 }
 
 void TestForms::testCheckboxIssue159()
@@ -123,6 +127,8 @@ void TestForms::testCheckboxIssue159()
 
     // Test that "Beer" is indeed not reporting as being selected
     QCOMPARE(beerFieldButton->state(), false);
+
+    qDeleteAll(forms);
 }
 
 void TestForms::testSetIcon()
@@ -183,6 +189,8 @@ void TestForms::testSetIcon()
 
     QVERIFY(Poppler::FormFieldIconData::getData(anmIcon));
     QVERIFY(Poppler::FormFieldIconData::getData(anmIcon)->icon);
+
+    qDeleteAll(forms);
 }
 
 void TestForms::testSetPrintable()

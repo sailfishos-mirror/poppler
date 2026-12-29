@@ -492,7 +492,24 @@ std::unique_ptr<AnnotColor> _poppler_convert_poppler_color_to_annot_color(const 
 
 static void poppler_annot_free_text_init(PopplerAnnotFreeText * /*poppler_annot*/) { }
 
-static void poppler_annot_free_text_class_init(PopplerAnnotFreeTextClass * /*klass*/) { }
+static void poppler_annot_free_text_finalize(GObject *object)
+{
+    PopplerAnnotFreeText *annot = POPPLER_ANNOT_FREE_TEXT(object);
+
+    if (annot->font_desc) {
+        poppler_font_description_free(annot->font_desc);
+        annot->font_desc = nullptr;
+    }
+
+    G_OBJECT_CLASS(poppler_annot_free_text_parent_class)->finalize(object);
+}
+
+static void poppler_annot_free_text_class_init(PopplerAnnotFreeTextClass *klass)
+{
+    GObjectClass *gobject_class = G_OBJECT_CLASS(klass);
+
+    gobject_class->finalize = poppler_annot_free_text_finalize;
+}
 
 // Single map with string keys and enum values
 enum FontPropType
@@ -574,6 +591,7 @@ static void poppler_font_name_to_description(const std::string &name, PopplerFon
 
         end = start;
     }
+    g_free(font_desc.font_name);
     font_desc.font_name = g_strdup(name.substr(0, end).c_str());
 }
 
@@ -604,6 +622,7 @@ PopplerAnnot *_poppler_annot_free_text_new(const std::shared_ptr<Annot> &annot)
 
         auto fallback_font = fallback_fonts.find(std::string(desc->font_name));
         if (fallback_font != fallback_fonts.end()) {
+            g_free(desc->font_name);
             desc->font_name = g_strdup(fallback_font->second.c_str());
         }
     }

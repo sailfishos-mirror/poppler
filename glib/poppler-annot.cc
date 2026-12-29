@@ -633,8 +633,10 @@ PopplerAnnot *_poppler_annot_free_text_new(const std::shared_ptr<Annot> &annot)
 
     if (ac) {
         PopplerColor *font_color = _poppler_convert_annot_color_to_poppler_color(ac);
-        ft_annot->font_color = *font_color;
-        poppler_color_free(font_color);
+        if (font_color) {
+            ft_annot->font_color = *font_color;
+            poppler_color_free(font_color);
+        }
     }
 
     return poppler_annot;

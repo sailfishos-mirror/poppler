@@ -6,6 +6,7 @@
 //
 // Copyright 2026 Ojas Maheshwari <workonlyojas@gmail.com>
 // Copyright 2026 Albert Astals Cid <aacid@kde.org>
+// Copyright 2026 Florian Stascheck <florian.stascheck@gmail.com>
 //
 //========================================================================
 

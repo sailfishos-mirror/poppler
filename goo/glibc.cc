@@ -8,6 +8,7 @@
 //
 // Copyright (C) 2016 Adrian Johnson <ajohnson@redneon.com>
 // Copyright (C) 2022, 2025 Albert Astals Cid <aacid@kde.org>
+// Copyright (C) 2026 Germán Poo-Caamaño <gpoo@gnome.org>
 //
 //========================================================================
 

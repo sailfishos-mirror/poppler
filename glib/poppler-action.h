@@ -2,6 +2,7 @@
  * Copyright (C) 2004, Red Hat, Inc.
  * Copyright (C) 2026 Maximiliano Sandoval <msandova@protonmail.com>
  * Copyright (C) 2026 Jan-Joost Spanjers <oss@hiberis.nl>
+ * Copyright (C) 2026 Germán Poo-Caamaño <gpoo@gnome.org>
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

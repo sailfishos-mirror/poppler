@@ -39,6 +39,7 @@
 #include <config.h>
 
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <functional>
 #include "goo/gfile.h"
